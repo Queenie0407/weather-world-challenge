@@ -1,0 +1,40 @@
+{
+  "version": "1.0",
+  "title": "Weather Voice Challenge — Level 1",
+  "platform": ["desktop_web", "ipad_web"],
+  "deployment_target": "github_pages",
+  "viewport": {
+    "reference": "1440x900",
+    "safe_area": "central 4:3",
+    "supported_aspects": ["4:3", "16:10", "16:9"],
+    "camera": "fixed side-view presentation stage"
+  },
+  "scene": {
+    "mode": "baked_scene_mode",
+    "background": "dist/assets/sky-island.png",
+    "render_order": ["background", "weather_effect", "character", "hud"],
+    "interactions": ["start", "listen_demo", "record_voice", "practice_input", "replay"],
+    "navigation": "single-screen state machine; no collision or walkable geometry"
+  },
+  "actor": {
+    "name": "Puffi",
+    "asset": "dist/assets/puffi.png",
+    "finish": "HD",
+    "facing": "front",
+    "display_height_desktop": "43–58vh",
+    "anchor": "bottom-center",
+    "states": ["idle_float", "success_bounce", "retry_shake"],
+    "sound": "dist/sound/puffi-fly.mp3"
+  },
+  "words": ["rainy", "sunny", "windy", "cloudy"],
+  "input": {
+    "primary": "Web Speech API, en-US",
+    "fallback": "unscored typed practice mode",
+    "time_limit_seconds": 5
+  },
+  "audio": {
+    "source": "Sound Effect Lab",
+    "weather_tracks": ["rainy", "sunny", "windy", "cloudy"],
+    "events": ["puffi_fly", "ui_tap", "answer_correct", "answer_wrong", "level_clear"]
+  }
+}

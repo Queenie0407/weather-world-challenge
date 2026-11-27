@@ -1,0 +1,21 @@
+{
+  "schema": "generate2dmap.layout.v1",
+  "name": "Puffi Sky Island Escape - Level 1",
+  "viewports": [[1280, 720], [1024, 768]],
+  "camera": { "viewHeight": 720, "travel": 360 },
+  "physics": { "jumpHeight": 150, "jumpDistance": 420, "maxSlopeDeg": 28, "stepUp": 28, "colliderSubstep": 3, "groundTolerance": 2 },
+  "groundY": 600,
+  "segments": [[0, 900, "ground"], [900, 1120, "gap"], [1120, 2100, "ground"], [2100, 2280, "hazard"], [2280, 3200, "ground"], [3200, 3360, "gap"], [3360, 4300, "ground"], [4300, 4500, "hazard"], [4500, 6400, "ground"]],
+  "props": [
+    { "id": "rain-vine-bridge", "kind": "bridge", "x0": 900, "x1": 1120, "y": 560, "thickness": 12 },
+    { "id": "sun-light-path", "kind": "bridge", "x0": 2100, "x1": 2280, "y": 570, "thickness": 10 },
+    { "id": "wind-gate-platform", "kind": "bridge", "x0": 3200, "x1": 3360, "y": 565, "thickness": 12 },
+    { "id": "cloud-shade-bridge", "kind": "bridge", "x0": 4300, "x1": 4500, "y": 560, "thickness": 12 },
+    { "id": "rain-gate", "x": 1010, "y": 560, "w": 160, "floating": true },
+    { "id": "sun-gate", "x": 2190, "y": 570, "w": 140, "floating": true },
+    { "id": "wind-gate", "x": 3280, "y": 565, "w": 130, "floating": true },
+    { "id": "cloud-gate", "x": 4400, "y": 560, "w": 150, "floating": true }
+  ],
+  "spawns": [{ "id": "puffi-start", "x": 240, "y": 600 }],
+  "exits": [{ "id": "boss-arena", "x": 6000, "y": 600 }]
+}

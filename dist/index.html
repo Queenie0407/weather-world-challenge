@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#39aee8" />
+  <meta name="description" content="Help Puffi escape Grumble by saying rainy, sunny, windy and cloudy." />
+  <title>Puffi's Weather Run · Level 1</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<main id="app" class="app" data-weather="sunny" data-scene="intro">
+  <div class="world" aria-hidden="true">
+    <div class="sky-back"></div><div class="sun-orb"></div>
+    <div class="parallax-clouds"><i></i><i></i><i></i></div>
+    <div class="weather-fx rain-fx"></div><div class="weather-fx wind-fx"><i></i><i></i><i></i></div>
+    <div class="heat-fx"></div><div class="speed-lines"></div>
+    <div class="island-track"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <header class="topbar">
+    <div class="brand"><b>PUFFI'S WEATHER RUN</b><span>LEVEL 1 · SKY ISLAND ESCAPE</span></div>
+    <div class="top-actions">
+      <button id="mapButton" class="icon-button" type="button" aria-label="World map"><b>⌂</b><span>Map</span></button>
+      <button id="hintButton" class="icon-button" type="button" aria-pressed="false"><b>中</b><span>Hints</span></button>
+      <button id="soundButton" class="icon-button" type="button" aria-pressed="false"><b>♫</b><span>Sound</span></button>
+    </div>
+  </header>
+  <section id="mapScreen" class="screen map-screen is-active" aria-labelledby="mapTitle">
+    <div class="map-heading">
+      <span class="level-tag">PUFFI'S BIG ADVENTURE</span>
+      <h1 id="mapTitle">Weather World</h1>
+      <p>Choose an island and use your voice magic!</p>
+      <p class="zh">選擇島嶼，跟 Puffi 一起用聲音魔法冒險！</p>
+    </div>
+    <div class="adventure-map">
+      <svg class="map-route" viewBox="0 0 1440 720" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M170 515 C300 505 310 270 465 292 S610 540 735 480 S865 235 1000 270 S1130 510 1280 450" />
+      </svg>
+      <div class="guardian-teaser" aria-label="Ultimate reward: Weather Guardian Puffi">
+        <span class="boss-portrait guardian-puffi"></span>
+        <span><small>ULTIMATE REWARD</small><b>Weather Guardian Puffi</b><em>Clear all 5 levels to transform!</em><span class="zh">完成五關，解鎖天氣守護勇士！</span></span>
+      </div>
+      <button id="level1Button" class="level-node level-one is-open" style="--x:12%;--y:68%" type="button" aria-label="Level 1, Sky Island Escape, open">
+        <span class="node-badge">1</span><span class="boss-portrait boss-grumble"></span>
+        <span class="node-copy"><small>LEVEL 1</small><b>Sky Island Escape</b><em>rainy · sunny · windy · cloudy</em><strong class="node-status">PLAY!</strong></span>
+        <img src="assets/puffi.png" alt="" class="map-puffi" />
+      </button>
+      <button class="level-node level-two is-locked" style="--x:33%;--y:36%" type="button" data-level="2" data-title="Temperature Canyon" data-words="hot · warm · cool · cold" aria-label="Level 2, Temperature Canyon, coming soon">
+        <span class="node-badge">2</span><span class="boss-portrait boss-thermo"></span>
+        <span class="node-copy"><small>LEVEL 2</small><b>Temperature Canyon</b><em>hot · warm · cool · cold</em><strong class="node-status">COMING SOON</strong></span>
+      </button>
+      <button class="level-node level-three is-locked" style="--x:52%;--y:62%" type="button" data-level="3" data-title="Thunder Mountain" data-words="stormy · foggy · snowy · thundering · lightning" aria-label="Level 3, Thunder Mountain, coming soon">
+        <span class="node-badge">3</span><span class="boss-portrait boss-thunderfang"></span>
+        <span class="node-copy"><small>LEVEL 3</small><b>Thunder Mountain</b><em>stormy · foggy · snowy · thundering · lightning</em><strong class="node-status">COMING SOON</strong></span>
+      </button>
+      <button class="level-node level-four is-locked" style="--x:71%;--y:29%" type="button" data-level="4" data-title="Gear Factory" data-words="umbrella · raincoat · jacket · shoes · sunglasses · scarf · gloves" aria-label="Level 4, Gear Factory, coming soon">
+        <span class="node-badge">4</span><span class="boss-portrait boss-gear"></span>
+        <span class="node-copy"><small>LEVEL 4</small><b>Gear Factory</b><em>umbrella · raincoat · jacket · shoes · sunglasses · scarf · gloves</em><strong class="node-status">COMING SOON</strong></span>
+      </button>
+      <button class="level-node level-five is-locked" style="--x:89%;--y:57%" type="button" data-level="5" data-title="Weather Station" data-words="weather · forecast · temperature · degree · Celsius" aria-label="Level 5, Weather Station, coming soon">
+        <span class="node-badge">5</span><span class="boss-portrait boss-phantom"></span>
+        <span class="node-copy"><small>LEVEL 5</small><b>Weather Station</b><em>weather · forecast · temperature · degree · Celsius</em><strong class="node-status">COMING SOON</strong></span>
+      </button>
+    </div>
+    <div class="map-legend"><span><i class="open-dot"></i> OPEN</span><span><i></i> COMING SOON</span></div>
+  </section>
+  <section id="introScreen" class="screen intro-screen" aria-labelledby="introTitle">
+    <div class="intro-panel">
+      <span class="level-tag">VOICE MAGIC ADVENTURE</span>
+      <h1 id="introTitle">Run with <em>Puffi!</em></h1>
+      <div class="dialogue-card">
+        <p id="introEnglish">Hi! I’m Puffi, a little weather cloud!</p>
+        <p id="introChinese" class="zh">嗨！我是 Puffi，一朵天氣小雲！</p>
+        <div class="dialogue-dots"><i class="active"></i><i></i><i></i><i></i></div>
+      </div>
+      <button id="nextIntroButton" class="hero-button" type="button"><b>NEXT</b><span class="zh">下一句</span><strong>✦</strong></button>
+      <button id="skipButton" class="quiet-button" type="button">SKIP INTRO <span class="zh">跳過介紹</span></button>
+    </div>
+    <div class="hero-stage">
+      <div class="grumble intro-grumble"><div class="cloud-body"><i></i><b>⌁</b><strong>⌁</strong></div><span>GRUMBLE!</span></div>
+      <img class="puffi intro-puffi" src="assets/puffi.png" alt="Puffi, a cheerful weather cloud" />
+      <div class="puffi-name">PUFFI <span>your weather buddy!</span></div>
+    </div>
+  </section>
+  <section id="gameScreen" class="screen game-screen" aria-labelledby="targetWord">
+    <div class="hud">
+      <div class="hearts" id="hearts" aria-label="3 hearts">♥ ♥ ♥</div>
+      <div class="journey"><div class="journey-copy"><b id="stageLabel">RAIN GARDEN</b><span id="distanceLabel">1 / 4</span></div><div class="journey-track"><i id="journeyBar"></i><img src="assets/puffi.png" alt="" id="mapPuffi" /></div></div>
+      <div class="combo"><span>COMBO</span><b id="comboValue">×0</b></div>
+    </div>
+    <div id="feverBanner" class="fever-banner">VOICE FEVER! <span>聲音能量全開</span></div>
+    <div class="runner-stage">
+      <div id="grumble" class="grumble chasing"><div class="cloud-body"><i></i><b>⌁</b><strong>⌁</strong></div><span>GRUMBLE</span></div>
+      <div class="grumble-meter"><span>DANGER</span><i id="dangerBar"></i></div>
+      <img id="runnerPuffi" class="puffi runner-puffi" src="assets/puffi.png" alt="Puffi flying" />
+      <div id="magicTrail" class="magic-trail"></div>
+      <div id="obstacle" class="obstacle rainy-obstacle">
+        <div class="rain-flowers">✿ ✿ ✿</div><div class="gap"></div><div class="magic-bridge">🌿🌿🌿</div>
+        <div class="dark-tunnel">?</div><div class="light-path">✦ ✦ ✦</div>
+        <div class="wind-gate"><i></i><b></b></div>
+        <div class="heat-beams">〽 〽 〽</div><div class="cloud-bridge">☁ ☁ ☁</div>
+      </div>
+    </div>
+    <aside id="spellCard" class="spell-card">
+      <div class="spell-header"><span id="sceneIcon">🌧️</span><div><small>SAY THE WEATHER WORD</small><span class="zh">念出天氣單字來施展魔法</span></div><button id="listenButton" type="button" aria-label="Hear the word">🔊</button></div>
+      <h2 id="targetWord">rainy</h2><p id="phonetic">RAY-nee</p>
+      <button id="micButton" class="mic-button" type="button"><i></i><b>🎙</b><span><strong id="micTitle">TAP TO SPEAK</strong><small id="micHint">You have 5 seconds</small></span><em id="timer">5</em></button>
+      <form id="practiceForm" class="practice-form" hidden><label for="practiceInput">TYPE THE WORD <span class="zh">輸入單字</span></label><div><input id="practiceInput" autocomplete="off" spellcheck="false" /><button type="submit">CAST!</button></div></form>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+    </aside>
+  </section>
+  <section id="bossScreen" class="screen boss-screen" aria-labelledby="bossTitle">
+    <div class="boss-grumble grumble"><div class="cloud-body"><i></i><b>⌁</b><strong>⌁</strong></div></div>
+    <div class="boss-card">
+      <span class="boss-tag">FINAL WEATHER SPELL</span><h2 id="bossTitle">Stop Grumble!</h2>
+      <p>Say all four words before the storm reaches Puffi.</p><p class="zh">依序念出四個單字，完成最後的天氣魔法！</p>
+      <div id="bossOrbs" class="boss-orbs"><i>🌧️</i><i>☀️</i><i>💨</i><i>☁️</i></div>
+      <div class="boss-word"><small>SAY</small><strong id="bossWord">rainy</strong></div>
+      <button id="bossMicButton" class="boss-mic" type="button">🎙 <b>TAP TO CAST</b><span id="bossTimer">4</span></button>
+      <form id="bossPracticeForm" class="practice-form boss-practice" hidden><div><input id="bossInput" autocomplete="off" /><button type="submit">CAST!</button></div></form>
+      <div id="bossFeedback" class="feedback" aria-live="polite"></div>
+    </div>
+    <img class="puffi boss-puffi" src="assets/puffi.png" alt="Puffi casting the final spell" />
+  </section>
+  <section id="resultScreen" class="screen result-screen" aria-labelledby="resultTitle">
+    <div id="confetti" class="confetti"></div>
+    <div class="result-card"><span class="level-tag">LEVEL 1 COMPLETE</span><div id="stars" class="stars">★★★</div>
+      <h2 id="resultTitle">Sky Island is safe!</h2><p id="resultMessage">Amazing voice magic!</p><p id="encouragementLine" class="encouragement-line">Your English power is growing!</p><p class="zh">天空島得救了！你的聲音魔法太厲害了！</p>
+      <div class="results"><div><small>SCORE</small><b id="finalScore">0</b></div><div><small>BEST COMBO</small><b id="finalCombo">×0</b></div><div><small>ACCURACY</small><b id="finalAccuracy">0%</b></div></div>
+      <div class="result-actions">
+        <button id="mapReturnButton" class="map-return-button" type="button"><b>WORLD MAP</b><span class="zh">回到世界地圖</span></button>
+        <button id="replayButton" class="hero-button" type="button"><b>RUN AGAIN</b><span class="zh">再玩一次</span><strong>↻</strong></button>
+      </div>
+    </div><img class="puffi result-puffi" src="assets/puffi.png" alt="Puffi celebrating" />
+  </section>
+  <div id="notice" class="notice" hidden></div>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
