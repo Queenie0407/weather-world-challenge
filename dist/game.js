@@ -53,6 +53,7 @@
     $("#activeLevelLabel").textContent = `LEVEL ${selected.id} · ${selected.title.toUpperCase()}`;
     $("#introLevelTag").textContent = `LEVEL ${selected.id} · VOICE MAGIC ADVENTURE`;
     $("#introTitle").innerHTML = selected.id === 5 ? "Save <em>Weather World!</em>" : `Enter <em>${selected.title}!</em>`;
+    $("#practiceForm label").innerHTML = selected.id === 6 ? 'TYPE THE SENTENCE <span class="zh">輸入句子</span>' : 'TYPE THE WORD <span class="zh">輸入單字</span>';
     introIndex = 0; introStarted = false; renderIntro(); app.dataset.scene = "intro"; app.dataset.weather = selected.words[0].weather; showScreen("introScreen"); sound.effect("fly", .26);
   }
   function renderIntro() {
