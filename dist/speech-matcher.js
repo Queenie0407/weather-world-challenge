@@ -33,13 +33,14 @@
     "wear a jacket and a scarf.": ["wear a jacket and a scarf", "where a jacket and a scarf", "wear jacket and scarf"],
     "good morning!": ["good morning", "morning"],
     "it’s rainy and cool.": ["it s rainy and cool", "it is rainy and cool", "it s raining and cool"],
-    "it’s eighteen degrees celsius.": ["it s eighteen degrees celsius", "it is eighteen degrees celsius", "it s 18 degrees celsius", "it is 18 degrees celsius"],
+    "it’s eighteen degrees celsius.": ["it s eighteen degrees celsius", "it is eighteen degrees celsius", "it s 18 degrees celsius", "it is 18 degrees celsius", "eighteen degrees celsius"],
     "take an umbrella and wear a raincoat.": ["take an umbrella and wear a raincoat", "take umbrella and wear raincoat", "take an umbrella and where a rain coat"]
   };
 
   function normalize(text) {
     return String(text || "").toLowerCase()
       .replace(/\b25\b/g, " twenty five ").replace(/\b18\b/g, " eighteen ")
+      .replace(/°/g, " degrees ")
       .replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
   }
 
@@ -50,8 +51,26 @@
   }
 
   function isMatch(text, target) {
-    const variants = ACCEPTED[String(target || "").toLowerCase()] || [target];
+    const targetKey = String(target || "").toLowerCase();
+    const variants = ACCEPTED[targetKey] || [target];
+    if (variants.some(variant => containsPhrase(text, variant))) return true;
+    if (targetKey === "it’s eighteen degrees celsius.") return matchesEighteenCelsius(text);
+    return false;
+  }
+
+  function hasAny(text, variants) {
     return variants.some(variant => containsPhrase(text, variant));
+  }
+
+  // Children's speech on iPad is frequently split into phonetic chunks:
+  // “eight teen”, “decrees”, or “sell see us”. Check the three required
+  // meaning slots instead of demanding one exact transcript.
+  function matchesEighteenCelsius(text) {
+    const heard = normalize(text);
+    const hasEighteen = hasAny(heard, ["eighteen", "eight teen", "a teen", "a team"]);
+    const hasDegrees = hasAny(heard, ["degree", "degrees", "decrees", "the grease"]);
+    const hasCelsius = hasAny(heard, ["celsius", "celcius", "selsias", "selsius", "sell see us", "sell c us", "cell c us", "sell cs", "c"]);
+    return hasEighteen && hasDegrees && hasCelsius;
   }
 
   function bestHeard(candidates) {

@@ -70,4 +70,16 @@ for (const [target, transcripts] of Object.entries(sentences)) {
   assert.equal(isMatch("banana weather banana", target), false, `${target} should reject unrelated speech`);
 }
 assert.equal(normalize("It is 25 degrees Celsius"), "it is twenty five degrees celsius");
+for (const transcript of [
+  "It's 18° Celsius.",
+  "It is eight teen degrees sell see us.",
+  "Eighteen degree celcius.",
+  "It's a team decrees sell C us.",
+  "18 degrees C"
+]) {
+  assert.equal(isMatch(transcript, "It’s eighteen degrees Celsius."), true, `temperature sentence should accept: ${transcript}`);
+}
+for (const transcript of ["It's eighty degrees Celsius.", "It's eighteen degrees Fahrenheit.", "It's twenty-five degrees Celsius."]) {
+  assert.equal(isMatch(transcript, "It’s eighteen degrees Celsius."), false, `temperature sentence should reject: ${transcript}`);
+}
 console.log("Speech matcher: all Level 6 sentence patterns passed.");
