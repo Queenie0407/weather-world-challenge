@@ -17,7 +17,7 @@
     "navigation": "single-screen state machine; no collision or walkable geometry"
   },
   "actor": {
-    "name": "Puffi",
+    "name": "Nubi",
     "asset": "dist/assets/puffi.png",
     "finish": "HD",
     "facing": "front",

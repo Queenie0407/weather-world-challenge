@@ -1,10 +1,10 @@
-# Puffi's Weather Run — Level 1
+# Nubi's Weather World Challenge
 
-A dependency-free voice adventure for PC and iPad. Players help Puffi escape Grumble by saying **rainy**, **sunny**, **windy**, and **cloudy**.
+A dependency-free voice adventure for PC and iPad. Players help Nubi travel through six weather worlds using English words and sentence patterns.
 
 ## Game flow
 
-- Puffi introduces the story in a playful English voice; Chinese is a smaller support layer and can be hidden.
+- Nubi introduces the story in a playful English voice; Chinese is a smaller support layer and can be hidden.
 - Four weather words each transform a different obstacle: vine bridge, sunlight path, windmill gate, and cloud bridge.
 - Three hearts, a pursuing Grumble, Combo scoring, and Voice Fever create visible pressure and reward.
 - A final boss spell asks the learner to repeat all four words before the level result.
@@ -38,7 +38,7 @@ Speech recognition requires HTTPS outside localhost. GitHub Pages provides HTTPS
 - `design/runner-layout.json` — authored side-scrolling route, obstacle spans, bridges, spawn, and boss exit
 - `design/level-1-spec.json` — scene, actor, and interaction specification
 - `design/art-provenance.md` — prompts and asset provenance
-- `design/boss-atlas-provenance.md` — five boss portraits, Weather Guardian Puffi, generation route, and atlas cell contract
+- `design/boss-atlas-provenance.md` — five boss portraits, Weather Guardian Nubi, generation route, and atlas cell contract
 
 For keyboard-only QA, open `http://localhost:4173/?practice=1` to force the typed practice path.
 

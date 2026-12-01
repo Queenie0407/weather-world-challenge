@@ -5,7 +5,7 @@
 - Route: Codex `image_gen`
 - Generated size: 1536 × 1024
 - Layout: 3 columns × 2 rows, 512 × 512 source cell
-- Reference: `dist/assets/puffi.png` for Weather Guardian Puffi identity and overall game style
+- Reference: `dist/assets/puffi.png` for Weather Guardian Nubi identity and overall game style
 
 ## Cell order
 
@@ -14,11 +14,11 @@
 3. Thunderfang
 4. Gear Gobbler
 5. Forecast Phantom
-6. Weather Guardian Puffi
+6. Weather Guardian Nubi
 
 ## Art direction
 
-Premium rounded HD 2D children's mobile-game portraits with crisp dark-blue outlines, controlled saturated colours, cel shading and expressive friendly faces. Each character is isolated in one equal atlas cell with safe margins. No text, UI, logos or borders. Weather Guardian Puffi preserves Puffi's white cloud face, teal neckerchief and yellow rain boots, adding a rainbow-edged cape, star badge, cloud helmet, weather shield and voice-magic wand.
+Premium rounded HD 2D children's mobile-game portraits with crisp dark-blue outlines, controlled saturated colours, cel shading and expressive friendly faces. Each character is isolated in one equal atlas cell with safe margins. No text, UI, logos or borders. Weather Guardian Nubi preserves Nubi's white cloud face, teal neckerchief and yellow rain boots, adding a rainbow-edged cape, star badge, cloud helmet, weather shield and voice-magic wand.
 
 ## Runtime use
 

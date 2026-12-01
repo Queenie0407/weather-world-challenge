@@ -15,7 +15,7 @@
       id: 1, title: "Sky Island Escape", boss: "Grumble", bossClass: "boss-grumble", theme: "sky",
       safeTitle: "Sky Island is safe!", resultZh: "天空島得救了！你的聲音魔法太厲害了！",
       intro: [
-        ["Hi! I’m Puffi, a little weather cloud!", "嗨！我是 Puffi，一朵天氣小雲！"],
+        ["Hi! I’m Nubi, a little weather cloud!", "嗨！我是 Nubi，一朵天氣小雲！"],
         ["Oh no! Grumble is coming!", "糟糕！Grumble 追來了！"],
         ["Say the weather words and use your voice magic!", "念出天氣單字，使用聲音魔法吧！"],
         ["Ready? Let’s fly!", "準備好了嗎？一起出發！"]
@@ -38,7 +38,7 @@
       ],
       words: [
         word("hot", "🔥", "HOT", "LAVA BRIDGE", "sunny-obstacle", "sunny", "The hot crystal lights the way!", "炙熱水晶照亮道路！"),
-        word("warm", "🌤️", "WORM", "SUNSTONE PASS", "rainy-obstacle", "sunny", "Warm air lifts Puffi higher!", "溫暖空氣把 Puffi 托高了！"),
+        word("warm", "🌤️", "WORM", "SUNSTONE PASS", "rainy-obstacle", "sunny", "Warm air lifts Nubi higher!", "溫暖空氣把 Nubi 托高了！"),
         word("cool", "🍃", "KOOL", "BREEZE TUNNEL", "windy-obstacle", "windy", "A cool breeze opens the tunnel!", "涼風吹開了隧道！"),
         word("cold", "🧊", "KOHLD", "ICE GATE", "cloudy-obstacle", "cloudy", "The cold spell freezes a safe path!", "寒冷魔法凍出安全道路！")
       ]
@@ -70,7 +70,7 @@
         ["Suit up, Weather Hero!", "穿戴整齊，天氣小英雄！"]
       ],
       words: [
-        word("umbrella", "☂️", "um-BREL-uh", "UMBRELLA LIFT", "rainy-obstacle", "rainy", "The umbrella lift carries Puffi up!", "雨傘升降台把 Puffi 送上去了！", 6),
+        word("umbrella", "☂️", "um-BREL-uh", "UMBRELLA LIFT", "rainy-obstacle", "rainy", "The umbrella lift carries Nubi up!", "雨傘升降台把 Nubi 送上去了！", 6),
         word("raincoat", "🧥", "RAYN-koht", "RAINCOAT BELT", "rainy-obstacle", "rainy", "The raincoat blocks the giant splash!", "雨衣擋住了巨大水花！", 6),
         word("jacket", "🧥", "JAK-it", "JACKET PRESS", "windy-obstacle", "windy", "The jacket press stamps a magic badge!", "外套機壓出魔法徽章！"),
         word("shoes", "👟", "SHOOZ", "SHOE TRACK", "sunny-obstacle", "sunny", "The shoes race across the moving track!", "鞋子衝過移動跑道！"),
@@ -98,9 +98,9 @@
     },
     {
       id: 6, title: "Weather Reporter Studio", boss: "Live Broadcast", bossClass: "guardian-puffi", theme: "studio",
-      bossTitle: "Go Live with Puffi!",
+      bossTitle: "Go Live with Nubi!",
       bossInstruction: "Deliver the five-part weather report before the ON AIR timer ends.",
-      safeTitle: "You’re a Weather Reporter!", resultZh: "直播成功！Puffi 已變身為天氣守護勇士，你也成為英語天氣主播！",
+      safeTitle: "You’re a Weather Reporter!", resultZh: "直播成功！Nubi 已變身為天氣守護勇士，你也成為英語天氣主播！",
       intro: [
         ["Welcome to the Weather Reporter Studio!", "歡迎來到天氣主播攝影棚！"],
         ["Now we’ll turn your weather words into sentences.", "現在要把學過的天氣單字變成完整句子。"],

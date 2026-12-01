@@ -8,7 +8,7 @@
 - Intended use: responsive baked background with a central 4:3 safe area
 - Prompt summary: cheerful floating weather classroom, child-friendly casual game illustration, no text or characters
 
-## Puffi mascot
+## Nubi mascot
 
 - File: `dist/assets/puffi.png`
 - Art source: `host_image`

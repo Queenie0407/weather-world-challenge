@@ -19,6 +19,6 @@
     "primary": "speech_recognition",
     "fallback": "typed_practice",
     "unlock_rule": "clear previous level",
-    "final_reward": "Weather Guardian Puffi transformation"
+    "final_reward": "Weather Guardian Nubi transformation"
   }
 }

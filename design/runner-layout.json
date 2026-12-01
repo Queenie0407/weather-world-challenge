@@ -1,6 +1,6 @@
 {
   "schema": "generate2dmap.layout.v1",
-  "name": "Puffi Sky Island Escape - Level 1",
+  "name": "Nubi Sky Island Escape - Level 1",
   "viewports": [[1280, 720], [1024, 768]],
   "camera": { "viewHeight": 720, "travel": 360 },
   "physics": { "jumpHeight": 150, "jumpDistance": 420, "maxSlopeDeg": 28, "stepUp": 28, "colliderSubstep": 3, "groundTolerance": 2 },

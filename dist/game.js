@@ -58,8 +58,8 @@
   function renderIntro() {
     const line = level.intro[introIndex]; $("#introEnglish").textContent = line[0]; $("#introChinese").textContent = line[1];
     $$(".dialogue-dots i").forEach((dot, i) => dot.classList.toggle("active", i === introIndex));
-    $("#nextIntroButton b").textContent = !introStarted ? "HEAR PUFFI" : introIndex === 3 ? "LET’S FLY!" : "NEXT";
-    $("#nextIntroButton .zh").textContent = !introStarted ? "聽 Puffi 說" : introIndex === 3 ? "一起出發" : "下一句";
+    $("#nextIntroButton b").textContent = !introStarted ? "HEAR NUBI" : introIndex === 3 ? "LET’S FLY!" : "NEXT";
+    $("#nextIntroButton .zh").textContent = !introStarted ? "聽 Nubi 說" : introIndex === 3 ? "一起出發" : "下一句";
   }
   function advanceIntro() {
     sound.effect("tap", .3);
@@ -173,10 +173,10 @@
     try { localStorage.setItem(key(level.id), "true"); } catch {} hydrateMap(); app.dataset.scene = "result"; app.dataset.weather = "sunny"; showScreen("resultScreen");
     const accuracy = Math.round(state.correct / Math.max(1, state.attempts) * 100), stars = accuracy >= 90 ? 3 : accuracy >= 65 ? 2 : 1, final = level.id === LEVELS.length;
     $("#stars").className = `stars ${stars === 2 ? "two" : stars === 1 ? "one" : ""}`; $("#finalScore").textContent = state.score; $("#finalCombo").textContent = `×${state.bestCombo}`; $("#finalAccuracy").textContent = `${accuracy}%`;
-    $("#resultLevelTag").textContent = final ? "ALL 5 LEVELS COMPLETE" : `LEVEL ${level.id} COMPLETE`; $("#resultTitle").textContent = level.safeTitle; $("#resultZh").textContent = level.resultZh;
+    $("#resultLevelTag").textContent = final ? `ALL ${LEVELS.length} LEVELS COMPLETE` : `LEVEL ${level.id} COMPLETE`; $("#resultTitle").textContent = level.safeTitle; $("#resultZh").textContent = level.resultZh;
     $("#resultMessage").textContent = final ? "Your live English weather report was a huge success!" : stars === 3 ? `${level.boss} flew away! The next island is unlocked.` : "Great work! The next island is unlocked—practice again for three stars.";
-    $("#encouragementLine").textContent = final ? "Puffi transformed! You are both Weather World Guardians!" : "Keep going, Weather Hero—your English power is growing!";
-    $("#resultScreen").classList.toggle("final-victory", final); $("#resultPuffi").alt = final ? "Puffi transformed into a Weather Guardian" : "Puffi celebrating";
+    $("#encouragementLine").textContent = final ? "Nubi transformed! You are both Weather World Guardians!" : "Keep going, Weather Hero—your English power is growing!";
+    $("#resultScreen").classList.toggle("final-victory", final); $("#resultPuffi").alt = final ? "Nubi transformed into a Weather Guardian" : "Nubi celebrating";
     buildConfetti(); speak(final ? "Amazing! We saved Weather World together!" : `Amazing! ${level.title} is safe!`, true);
   }
   function buildConfetti() { const colors = ["#ffd84d", "#ff626d", "#62e4f3", "#60d28b", "#9d72ef"]; $("#confetti").innerHTML = Array.from({ length: 42 }, (_, i) => `<i style="left:${i * 29 % 100}%;background:${colors[i % colors.length]};animation-delay:-${i % 8 * .3}s;--d:${(i % 2 ? 1 : -1) * (25 + i % 5 * 12)}px"></i>`).join(""); }
