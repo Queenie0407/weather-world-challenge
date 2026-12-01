@@ -35,5 +35,11 @@
     return (candidates || []).map(normalize).find(Boolean) || "";
   }
 
-  return { ACCEPTED, normalize, isMatch, bestHeard };
+  function detectPlatform({ userAgent = "", platform = "", maxTouchPoints = 0, standalone = false } = {}) {
+    const isIOS = /iPad|iPhone|iPod/i.test(userAgent) || (platform === "MacIntel" && maxTouchPoints > 1);
+    const isSafari = /Safari/i.test(userAgent) && !/(CriOS|FxiOS|EdgiOS|OPiOS)/i.test(userAgent);
+    return { isIOS, isSafari, unsupportedIOSContext: isIOS && (!isSafari || standalone === true) };
+  }
+
+  return { ACCEPTED, normalize, isMatch, bestHeard, detectPlatform };
 });

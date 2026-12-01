@@ -25,7 +25,9 @@
     fly: "sound/puffi-fly.mp3", tap: "sound/ui-tap.mp3", correct: "sound/answer-correct.mp3", wrong: "sound/answer-wrong.mp3", clear: "sound/level-clear.mp3"
   };
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const { normalize, isMatch, bestHeard } = window.PuffiSpeech;
+  const { normalize, isMatch, bestHeard, detectPlatform } = window.PuffiSpeech;
+  const speechPlatform = detectPlatform({ userAgent: navigator.userAgent, platform: navigator.platform, maxTouchPoints: navigator.maxTouchPoints, standalone: navigator.standalone });
+  const { isIOS: IS_IOS, unsupportedIOSContext: IOS_UNSUPPORTED_CONTEXT } = speechPlatform;
   const $ = (q) => document.querySelector(q);
   const $$ = (q) => [...document.querySelectorAll(q)];
   const app = $("#app");
@@ -37,31 +39,44 @@
   let recognitionCandidates = [];
   let timerId = null;
   let noticeId = null;
+  let voiceServiceFailures = 0;
   let state = freshState();
 
   function freshState() {
-    return { index: 0, bossIndex: 0, hearts: 3, combo: 0, bestCombo: 0, score: 0, correct: 0, attempts: 0, listening: false, mode: "level", practice: !SpeechRecognition || new URLSearchParams(location.search).has("practice"), sound: true, hints: true, locked: false };
+    return { index: 0, bossIndex: 0, hearts: 3, combo: 0, bestCombo: 0, score: 0, correct: 0, attempts: 0, listening: false, mode: "level", practice: !SpeechRecognition || IOS_UNSUPPORTED_CONTEXT || new URLSearchParams(location.search).has("practice"), sound: true, hints: true, locked: false };
   }
 
   function createSound() {
-    const ambience = new Audio();
+    const mediaBlocked = Boolean(IS_IOS && SpeechRecognition);
+    const ambience = mediaBlocked ? null : new Audio();
     const effects = new Set();
     let enabled = true;
-    function safePlay(audio) { const p = audio.play(); if (p) p.catch(() => {}); }
+    // WebKit on iPad can stop returning speech-recognition results after an
+    // HTMLAudioElement plays. Keep spoken prompts, but suppress media audio on
+    // iPad while voice recognition is available.
+    function safePlay(audio) {
+      if (IS_IOS && SpeechRecognition) return;
+      const p = audio.play(); if (p) p.catch(() => {});
+    }
     function effect(name, volume = .55) {
-      if (!enabled || !PATHS[name]) return;
+      if (mediaBlocked || !enabled || !PATHS[name]) return;
       const audio = new Audio(PATHS[name]); audio.volume = volume; effects.add(audio);
       audio.addEventListener("ended", () => effects.delete(audio), { once: true }); safePlay(audio);
     }
     function weather(name) {
+      if (mediaBlocked) return;
       ambience.pause(); ambience.currentTime = 0;
       if (!enabled || !PATHS[name]) return;
       ambience.src = PATHS[name]; ambience.volume = name === "sunny" ? .16 : .22; ambience.loop = name !== "windy"; safePlay(ambience);
     }
-    function stop() { ambience.pause(); ambience.currentTime = 0; effects.forEach(a => a.pause()); effects.clear(); }
+    function stop() {
+      if (mediaBlocked) return;
+      ambience.pause(); ambience.currentTime = 0; effects.forEach(a => a.pause()); effects.clear();
+    }
+    function prepareVoice() { stop(); }
     function toggle(value) { enabled = value; if (!enabled) stop(); }
-    function duck() { if (!ambience.paused) { ambience.volume = .05; setTimeout(() => { if (!ambience.paused) ambience.volume = .2; }, 900); } }
-    return { effect, weather, stop, toggle, duck };
+    function duck() { if (!mediaBlocked && !ambience.paused) { ambience.volume = .05; setTimeout(() => { if (!ambience.paused) ambience.volume = .2; }, 900); } }
+    return { effect, weather, stop, toggle, duck, prepareVoice };
   }
 
   function showScreen(id) {
@@ -154,6 +169,9 @@
   function startRecognition(mode) {
     if (state.listening || state.locked) return;
     if (!SpeechRecognition) { enablePractice("Speech recognition is not available here. Practice mode is ready.／此瀏覽器不支援語音辨識，已開啟練習模式。"); return; }
+    if (IOS_UNSUPPORTED_CONTEXT) { enablePractice("On iPad, open this page directly in Safari for voice play.／請在 iPad 的 Safari 分頁直接開啟本頁，才能使用語音辨識。"); return; }
+    sound.prepareVoice();
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
     state.mode = mode; state.listening = true; recognitionCandidates = [];
     recognition = new SpeechRecognition(); recognition.lang = "en-US"; recognition.interimResults = true; recognition.continuous = false; recognition.maxAlternatives = 5;
     recognition.onstart = () => beginTimer(mode === "boss" ? 4 : 5);
@@ -182,21 +200,39 @@
     recognitionCandidates.push(...alternatives);
     const target = mode === "boss" ? WORDS[state.bossIndex].word : WORDS[state.index].word;
     const match = alternatives.find(text => isMatch(text, target));
-    if (match) submitAttempt(match, mode);
+    if (match) { voiceServiceFailures = 0; submitAttempt(match, mode); }
   }
 
   function handleRecognitionError(event) {
-    stopRecognition();
-    const denied = ["not-allowed", "audio-capture"].includes(event.error);
-    if (denied) enablePractice("Microphone unavailable. Practice mode is ready.／無法使用麥克風，已切換成練習模式。");
-    else notice(event.error === "no-speech" ? "No voice heard. Tap and try again!／沒有聽到聲音，再試一次！" : "Voice service is busy. Please try again.／語音服務暫時忙碌，請再試一次。");
+    const error = event.error || "unknown";
+    console.warn("Speech recognition error:", error, event.message || "");
+    stopRecognition(true);
+    if (error === "no-speech") {
+      notice("No voice heard. Tap once, wait for LISTENING, then speak.／沒有聽到聲音；點一下，看到 LISTENING 後再念單字。");
+    } else if (error === "aborted") {
+      notice("Listening stopped. Please tap once and try again.／辨識已停止，請只點一下按鈕再試一次。");
+    } else if (["not-allowed", "audio-capture"].includes(error)) {
+      enablePractice("Microphone access is unavailable. Allow microphone access in Safari Settings, then reload.／無法使用麥克風；請在 Safari 設定允許麥克風後重新整理。");
+    } else if (["service-not-allowed", "language-not-supported"].includes(error)) {
+      enablePractice("iPad speech recognition needs Safari with Siri enabled.／iPad 語音辨識需要使用 Safari，並在系統設定中開啟 Siri。");
+    } else if (error === "network") {
+      voiceServiceFailures += 1;
+      if (voiceServiceFailures >= 2) enablePractice("The iPad speech service is unavailable. Check Wi-Fi and Siri, then reopen Safari.／iPad 語音服務目前無法連線；請檢查網路與 Siri，關閉 Safari 後再開啟。");
+      else notice("The iPad speech service could not connect. Check Wi-Fi, wait a moment, then try once more.／iPad 語音服務連線失敗；請確認網路，稍候再試一次。");
+    } else {
+      enablePractice(`Voice recognition stopped (${error}). Reload in Safari to try again.／語音辨識已停止（${error}），請在 Safari 重新整理後再試。`);
+    }
   }
 
   function enablePractice(message) { state.practice = true; configurePractice(); notice(message); const input = state.mode === "boss" ? $("#bossInput") : $("#practiceInput"); setTimeout(() => input.focus(), 100); }
   function cheer(index = state.correct) { return ENCOURAGEMENT[index % ENCOURAGEMENT.length]; }
-  function stopRecognition() {
+  function stopRecognition(cancel = false) {
     clearInterval(timerId); state.listening = false; $("#micButton").classList.remove("is-listening");
-    if (recognition) { recognition.onend = null; try { recognition.abort(); } catch {} recognition = null; }
+    if (recognition) {
+      recognition.onend = null; recognition.onerror = null;
+      try { if (cancel) recognition.abort(); else recognition.stop(); } catch {}
+      recognition = null;
+    }
   }
 
   function submitAttempt(text, mode) {
