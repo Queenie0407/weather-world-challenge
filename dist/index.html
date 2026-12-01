@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#39aee8" />
-  <meta name="description" content="Help Puffi escape Grumble by saying rainy, sunny, windy and cloudy." />
-  <title>Puffi's Weather Run · Level 1</title>
+  <meta name="description" content="Join Puffi in a five-level English weather pronunciation adventure." />
+  <title>Puffi's Weather World Challenge</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -18,7 +18,7 @@
     <div class="island-track"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
   <header class="topbar">
-    <div class="brand"><b>PUFFI'S WEATHER RUN</b><span>LEVEL 1 · SKY ISLAND ESCAPE</span></div>
+    <div class="brand"><b>PUFFI'S WEATHER RUN</b><span id="activeLevelLabel">WEATHER WORLD · 5 LEVELS</span></div>
     <div class="top-actions">
       <button id="mapButton" class="icon-button" type="button" aria-label="World map"><b>⌂</b><span>Map</span></button>
       <button id="hintButton" class="icon-button" type="button" aria-pressed="false"><b>中</b><span>Hints</span></button>
@@ -40,33 +40,33 @@
         <span class="boss-portrait guardian-puffi"></span>
         <span><small>ULTIMATE REWARD</small><b>Weather Guardian Puffi</b><em>Clear all 5 levels to transform!</em><span class="zh">完成五關，解鎖天氣守護勇士！</span></span>
       </div>
-      <button id="level1Button" class="level-node level-one is-open" style="--x:12%;--y:68%" type="button" aria-label="Level 1, Sky Island Escape, open">
+      <button id="level1Button" class="level-node level-one is-open" style="--x:12%;--y:68%" type="button" data-level="1" aria-label="Level 1, Sky Island Escape, open">
         <span class="node-badge">1</span><span class="boss-portrait boss-grumble"></span>
         <span class="node-copy"><small>LEVEL 1</small><b>Sky Island Escape</b><em>rainy · sunny · windy · cloudy</em><strong class="node-status">PLAY!</strong></span>
         <img src="assets/puffi.png" alt="" class="map-puffi" />
       </button>
-      <button class="level-node level-two is-locked" style="--x:33%;--y:36%" type="button" data-level="2" data-title="Temperature Canyon" data-words="hot · warm · cool · cold" aria-label="Level 2, Temperature Canyon, coming soon">
+      <button id="level2Button" class="level-node level-two is-locked" style="--x:33%;--y:36%" type="button" data-level="2" data-title="Temperature Canyon" data-words="hot · warm · cool · cold" aria-label="Level 2, Temperature Canyon, locked">
         <span class="node-badge">2</span><span class="boss-portrait boss-thermo"></span>
-        <span class="node-copy"><small>LEVEL 2</small><b>Temperature Canyon</b><em>hot · warm · cool · cold</em><strong class="node-status">COMING SOON</strong></span>
+        <span class="node-copy"><small>LEVEL 2</small><b>Temperature Canyon</b><em>hot · warm · cool · cold</em><strong class="node-status">LOCKED</strong></span>
       </button>
-      <button class="level-node level-three is-locked" style="--x:52%;--y:62%" type="button" data-level="3" data-title="Thunder Mountain" data-words="stormy · foggy · snowy · thundering · lightning" aria-label="Level 3, Thunder Mountain, coming soon">
+      <button id="level3Button" class="level-node level-three is-locked" style="--x:52%;--y:62%" type="button" data-level="3" data-title="Thunder Mountain" data-words="stormy · foggy · snowy · thundering · lightning" aria-label="Level 3, Thunder Mountain, locked">
         <span class="node-badge">3</span><span class="boss-portrait boss-thunderfang"></span>
-        <span class="node-copy"><small>LEVEL 3</small><b>Thunder Mountain</b><em>stormy · foggy · snowy · thundering · lightning</em><strong class="node-status">COMING SOON</strong></span>
+        <span class="node-copy"><small>LEVEL 3</small><b>Thunder Mountain</b><em>stormy · foggy · snowy · thundering · lightning</em><strong class="node-status">LOCKED</strong></span>
       </button>
-      <button class="level-node level-four is-locked" style="--x:71%;--y:29%" type="button" data-level="4" data-title="Gear Factory" data-words="umbrella · raincoat · jacket · shoes · sunglasses · scarf · gloves" aria-label="Level 4, Gear Factory, coming soon">
+      <button id="level4Button" class="level-node level-four is-locked" style="--x:71%;--y:29%" type="button" data-level="4" data-title="Gear Factory" data-words="umbrella · raincoat · jacket · shoes · sunglasses · scarf · gloves" aria-label="Level 4, Gear Factory, locked">
         <span class="node-badge">4</span><span class="boss-portrait boss-gear"></span>
-        <span class="node-copy"><small>LEVEL 4</small><b>Gear Factory</b><em>umbrella · raincoat · jacket · shoes · sunglasses · scarf · gloves</em><strong class="node-status">COMING SOON</strong></span>
+        <span class="node-copy"><small>LEVEL 4</small><b>Gear Factory</b><em>umbrella · raincoat · jacket · shoes · sunglasses · scarf · gloves</em><strong class="node-status">LOCKED</strong></span>
       </button>
-      <button class="level-node level-five is-locked" style="--x:89%;--y:57%" type="button" data-level="5" data-title="Weather Station" data-words="weather · forecast · temperature · degree · Celsius" aria-label="Level 5, Weather Station, coming soon">
+      <button id="level5Button" class="level-node level-five is-locked" style="--x:89%;--y:57%" type="button" data-level="5" data-title="Weather Station" data-words="weather · forecast · temperature · degree · Celsius" aria-label="Level 5, Weather Station, locked">
         <span class="node-badge">5</span><span class="boss-portrait boss-phantom"></span>
-        <span class="node-copy"><small>LEVEL 5</small><b>Weather Station</b><em>weather · forecast · temperature · degree · Celsius</em><strong class="node-status">COMING SOON</strong></span>
+        <span class="node-copy"><small>LEVEL 5</small><b>Weather Station</b><em>weather · forecast · temperature · degree · Celsius</em><strong class="node-status">LOCKED</strong></span>
       </button>
     </div>
-    <div class="map-legend"><span><i class="open-dot"></i> OPEN</span><span><i></i> COMING SOON</span></div>
+    <div class="map-legend"><span><i class="open-dot"></i> OPEN</span><span><i></i> LOCKED</span></div>
   </section>
   <section id="introScreen" class="screen intro-screen" aria-labelledby="introTitle">
     <div class="intro-panel">
-      <span class="level-tag">VOICE MAGIC ADVENTURE</span>
+      <span id="introLevelTag" class="level-tag">LEVEL 1 · VOICE MAGIC ADVENTURE</span>
       <h1 id="introTitle">Run with <em>Puffi!</em></h1>
       <div class="dialogue-card">
         <p id="introEnglish">Hi! I’m Puffi, a little weather cloud!</p>
@@ -110,10 +110,10 @@
     </aside>
   </section>
   <section id="bossScreen" class="screen boss-screen" aria-labelledby="bossTitle">
-    <div class="boss-grumble grumble"><div class="cloud-body"><i></i><b>⌁</b><strong>⌁</strong></div></div>
+    <span id="bossEnemy" class="boss-enemy boss-grumble" aria-hidden="true"></span>
     <div class="boss-card">
       <span class="boss-tag">FINAL WEATHER SPELL</span><h2 id="bossTitle">Stop Grumble!</h2>
-      <p>Say all four words before the storm reaches Puffi.</p><p class="zh">依序念出四個單字，完成最後的天氣魔法！</p>
+      <p id="bossInstruction">Say every word to finish the level.</p><p id="bossInstructionZh" class="zh">依序念出所有單字，完成最後的天氣魔法！</p>
       <div id="bossOrbs" class="boss-orbs"><i>🌧️</i><i>☀️</i><i>💨</i><i>☁️</i></div>
       <div class="boss-word"><small>SAY</small><strong id="bossWord">rainy</strong></div>
       <button id="bossMicButton" class="boss-mic" type="button">🎙 <b>TAP TO CAST</b><span id="bossTimer">4</span></button>
@@ -124,17 +124,18 @@
   </section>
   <section id="resultScreen" class="screen result-screen" aria-labelledby="resultTitle">
     <div id="confetti" class="confetti"></div>
-    <div class="result-card"><span class="level-tag">LEVEL 1 COMPLETE</span><div id="stars" class="stars">★★★</div>
-      <h2 id="resultTitle">Sky Island is safe!</h2><p id="resultMessage">Amazing voice magic!</p><p id="encouragementLine" class="encouragement-line">Your English power is growing!</p><p class="zh">天空島得救了！你的聲音魔法太厲害了！</p>
+    <div class="result-card"><span id="resultLevelTag" class="level-tag">LEVEL 1 COMPLETE</span><div id="stars" class="stars">★★★</div>
+      <h2 id="resultTitle">Sky Island is safe!</h2><p id="resultMessage">Amazing voice magic!</p><p id="encouragementLine" class="encouragement-line">Your English power is growing!</p><p id="resultZh" class="zh">天空島得救了！你的聲音魔法太厲害了！</p>
       <div class="results"><div><small>SCORE</small><b id="finalScore">0</b></div><div><small>BEST COMBO</small><b id="finalCombo">×0</b></div><div><small>ACCURACY</small><b id="finalAccuracy">0%</b></div></div>
       <div class="result-actions">
         <button id="mapReturnButton" class="map-return-button" type="button"><b>WORLD MAP</b><span class="zh">回到世界地圖</span></button>
         <button id="replayButton" class="hero-button" type="button"><b>RUN AGAIN</b><span class="zh">再玩一次</span><strong>↻</strong></button>
       </div>
-    </div><img class="puffi result-puffi" src="assets/puffi.png" alt="Puffi celebrating" />
+    </div><div class="result-hero"><span class="guardian-aura"></span><img id="resultPuffi" class="puffi result-puffi" src="assets/puffi.png" alt="Puffi celebrating" /><span class="guardian-crown">★</span><span class="guardian-cape"></span><b class="guardian-badge">WEATHER<br>GUARDIAN</b></div>
   </section>
   <div id="notice" class="notice" hidden></div>
 </main>
+<script src="levels.js"></script>
 <script src="speech-matcher.js"></script>
 <script src="game.js"></script>
 </body>

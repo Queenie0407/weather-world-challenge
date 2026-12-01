@@ -26,3 +26,24 @@
 @media(max-width:1080px) and (min-width:801px){.guardian-teaser{top:11px;right:14px;width:236px;grid-template-columns:62px 1fr}.guardian-teaser>.boss-portrait{width:58px;height:58px}.guardian-teaser b{font-size:.84rem}.guardian-teaser em,.guardian-teaser .zh{font-size:.62rem}.boss-portrait{width:72px;height:72px}}
 @media(max-width:800px){.boss-portrait{left:74px;top:43px;width:72px;height:72px}.level-node:hover .boss-portrait,.level-node:focus-visible .boss-portrait{transform:translate(-50%,-50%) scale(1.06)}.guardian-teaser{position:relative;top:auto;right:auto;order:6;flex:0 0 auto;width:min(570px,92%);grid-template-columns:82px 1fr}.guardian-teaser>.boss-portrait{left:auto;top:auto;width:76px;height:76px}.guardian-teaser small{font-size:.75rem}.guardian-teaser b{font-size:1.05rem}.guardian-teaser em,.guardian-teaser .zh{font-size:.73rem}}
 .boss-portrait.boss-grumble{animation:none;opacity:1}
+
+/* Level 2–5 scene identity and full-size atlas bosses */
+.app[data-theme="temperature"] .world{filter:saturate(1.15) hue-rotate(-12deg)}
+.app[data-theme="storm"] .world{filter:saturate(.72) brightness(.78) hue-rotate(18deg)}
+.app[data-theme="gear"] .world{filter:saturate(.86) sepia(.16)}
+.app[data-theme="station"] .world{filter:saturate(1.2) hue-rotate(42deg)}
+.app[data-level="2"] .spell-card{border-color:#ffbd6b}.app[data-level="3"] .spell-card{border-color:#9d8df5}
+.app[data-level="4"] .spell-card{border-color:#77d79a}.app[data-level="5"] .spell-card{border-color:#67d9e8}
+.boss-enemy{position:absolute;z-index:2;left:7%;top:50%;display:block;width:clamp(180px,22vw,330px);aspect-ratio:1;border:8px solid rgba(255,255,255,.72);border-radius:50%;background-image:url("assets/boss-atlas.png");background-repeat:no-repeat;background-size:300% 200%;box-shadow:0 18px 0 rgba(15,42,68,.22),0 30px 60px rgba(9,25,46,.38);transform:translateY(-50%);animation:bossAtlasHover 1.35s ease-in-out infinite}
+.boss-enemy.boss-grumble{background-position:0 0;opacity:1}.boss-enemy.boss-thermo{background-position:50% 0}.boss-enemy.boss-thunderfang{background-position:100% 0}.boss-enemy.boss-gear{background-position:0 100%}.boss-enemy.boss-phantom{background-position:50% 100%}
+.boss-orbs{flex-wrap:wrap}.boss-orbs i{flex:0 0 53px}.boss-screen.is-winning .boss-enemy{animation:bossAtlasDefeat 1.2s both}
+@keyframes bossAtlasHover{50%{transform:translateY(calc(-50% - 10px)) scale(1.04)}}@keyframes bossAtlasDefeat{to{transform:translate(-85vw,-50vh) scale(.15) rotate(-540deg);opacity:0}}
+.result-hero{position:relative;display:grid;place-items:center}.guardian-crown,.guardian-cape,.guardian-badge,.guardian-aura{display:none}
+.final-victory .result-hero{min-height:520px}.final-victory .guardian-aura{position:absolute;display:block;width:420px;height:420px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffe96c 0 8deg,transparent 8deg 17deg);opacity:.55;animation:guardianSpin 12s linear infinite}
+.final-victory .result-puffi{z-index:4;filter:drop-shadow(0 20px 18px rgba(12,65,100,.28)) drop-shadow(0 0 18px #fff4a8)}
+.final-victory .guardian-crown{position:absolute;z-index:6;top:4%;display:grid;place-items:center;width:90px;height:72px;clip-path:polygon(0 100%,0 35%,23% 58%,38% 0,55% 57%,78% 8%,100% 40%,100% 100%);color:#fff;background:linear-gradient(#fff37a,#f4a620);font-size:2rem;filter:drop-shadow(0 6px 2px #b96f18);animation:puffiFloat 1.9s infinite}
+.final-victory .guardian-cape{position:absolute;z-index:2;bottom:14%;display:block;width:270px;height:230px;border-radius:48% 48% 65% 65%;background:linear-gradient(135deg,#795ee8,#3d42ad);box-shadow:inset 18px 0 rgba(255,255,255,.18);transform:rotate(-8deg)}
+.final-victory .guardian-badge{position:absolute;z-index:7;right:2%;bottom:12%;display:block;padding:11px 16px;border:4px solid #fff;border-radius:18px;color:#fff;background:#ff6470;box-shadow:0 7px 0 #bd394c;text-align:center;font-size:.8rem;line-height:1.05;transform:rotate(5deg)}
+@keyframes guardianSpin{to{transform:rotate(360deg)}}
+@media(max-width:980px){.boss-enemy{left:-4%;opacity:.48}.final-victory .result-hero{position:absolute;right:-8vw;bottom:-6vh;opacity:.9}}
+@media(max-width:760px){.boss-enemy{left:-18%;width:260px}.boss-orbs{gap:7px;margin:12px}.boss-orbs i{flex-basis:43px;width:43px;height:43px;font-size:1.3rem}.final-victory .result-hero{opacity:.55}}

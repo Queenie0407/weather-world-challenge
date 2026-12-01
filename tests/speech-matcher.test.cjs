@@ -33,3 +33,18 @@ const ipadChrome = detectPlatform({ userAgent: "Mozilla/5.0 (iPad; CPU OS 27_0 l
 assert.equal(ipadChrome.unsupportedIOSContext, true);
 
 console.log("Speech matcher: all Level 1 cases passed.");
+
+const extended = {
+  hot: ["hot"], warm: ["warm", "worm"], cool: ["cool"], cold: ["cold"],
+  stormy: ["stormy", "storm"], foggy: ["foggy", "fog"], snowy: ["snowy", "snow"],
+  thundering: ["thundering", "thunder ring"], lightning: ["lightning", "lightening"],
+  umbrella: ["umbrella"], raincoat: ["raincoat", "rain coat"], jacket: ["jacket"], shoes: ["shoe", "shoes"],
+  sunglasses: ["sunglasses", "sun glasses"], scarf: ["scarf"], gloves: ["glove", "gloves"],
+  weather: ["weather", "whether"], forecast: ["forecast", "fore cast"], temperature: ["temperature", "tempature"],
+  degree: ["degree", "degrees"], Celsius: ["Celsius", "celcius", "sell see us"]
+};
+for (const [target, transcripts] of Object.entries(extended)) {
+  for (const transcript of transcripts) assert.equal(isMatch(transcript, target), true, `${target} should accept: ${transcript}`);
+  assert.equal(isMatch("banana", target), false, `${target} should reject unrelated speech`);
+}
+console.log("Speech matcher: all Level 2–5 cases passed.");

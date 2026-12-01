@@ -13,7 +13,14 @@
     rainy: ["rainy", "rainey", "rainie", "rain", "rainy day"],
     sunny: ["sunny", "sonny", "sunnie", "sun", "sunny day"],
     windy: ["windy", "wendy", "windie", "wind", "windy day"],
-    cloudy: ["cloudy", "cloudie", "clowdy", "cloud", "cloudy day"]
+    cloudy: ["cloudy", "cloudie", "clowdy", "cloud", "cloudy day"],
+    hot: ["hot"], warm: ["warm", "worm"], cool: ["cool", "kool"], cold: ["cold"],
+    stormy: ["stormy", "storm", "stormy day"], foggy: ["foggy", "fog"], snowy: ["snowy", "snow"],
+    thundering: ["thundering", "thunder", "thunder ring"], lightning: ["lightning", "lightening"],
+    umbrella: ["umbrella", "an umbrella"], raincoat: ["raincoat", "rain coat"], jacket: ["jacket"],
+    shoes: ["shoes", "shoe"], sunglasses: ["sunglasses", "sun glasses"], scarf: ["scarf"], gloves: ["gloves", "glove"],
+    weather: ["weather", "whether"], forecast: ["forecast", "fore cast"], temperature: ["temperature", "tempature"],
+    degree: ["degree", "degrees"], celsius: ["celsius", "celcius", "sell see us"]
   };
 
   function normalize(text) {
@@ -27,7 +34,7 @@
   }
 
   function isMatch(text, target) {
-    const variants = ACCEPTED[target] || [target];
+    const variants = ACCEPTED[String(target || "").toLowerCase()] || [target];
     return variants.some(variant => containsPhrase(text, variant));
   }
 

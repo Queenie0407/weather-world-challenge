@@ -1,0 +1,23 @@
+{
+  "viewport": { "width": 1440, "height": 900 },
+  "scene_mode": "baked_single_screen_runner",
+  "camera": { "mode": "fixed", "parallax": true },
+  "art_source": {
+    "background": "existing dist/assets/sky-island.png",
+    "boss_atlas": "existing dist/assets/boss-atlas.png",
+    "puffi": "existing dist/assets/puffi.png"
+  },
+  "render_order": ["sky", "weather_fx", "islands", "runner", "obstacle", "hud", "spell_card"],
+  "levels": [
+    { "id": 2, "theme": "temperature", "boss": "Thermo Twins", "palette": ["#ffbd6b", "#70d9f0"], "word_count": 4 },
+    { "id": 3, "theme": "storm", "boss": "Thunderfang", "palette": ["#9d8df5", "#43506f"], "word_count": 5 },
+    { "id": 4, "theme": "gear", "boss": "Gearzilla", "palette": ["#77d79a", "#dca45d"], "word_count": 7 },
+    { "id": 5, "theme": "station", "boss": "Forecast Phantom", "palette": ["#67d9e8", "#765fe5"], "word_count": 5 }
+  ],
+  "interaction": {
+    "primary": "speech_recognition",
+    "fallback": "typed_practice",
+    "unlock_rule": "clear previous level",
+    "final_reward": "Weather Guardian Puffi transformation"
+  }
+}
