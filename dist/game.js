@@ -25,6 +25,7 @@
     fly: "sound/puffi-fly.mp3", tap: "sound/ui-tap.mp3", correct: "sound/answer-correct.mp3", wrong: "sound/answer-wrong.mp3", clear: "sound/level-clear.mp3"
   };
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const { normalize, isMatch, bestHeard } = window.PuffiSpeech;
   const $ = (q) => document.querySelector(q);
   const $$ = (q) => [...document.querySelectorAll(q)];
   const app = $("#app");
@@ -33,6 +34,7 @@
   let introIndex = 0;
   let introStarted = false;
   let recognition = null;
+  let recognitionCandidates = [];
   let timerId = null;
   let noticeId = null;
   let state = freshState();
@@ -152,12 +154,16 @@
   function startRecognition(mode) {
     if (state.listening || state.locked) return;
     if (!SpeechRecognition) { enablePractice("Speech recognition is not available here. Practice mode is ready.／此瀏覽器不支援語音辨識，已開啟練習模式。"); return; }
-    state.mode = mode; recognition = new SpeechRecognition(); recognition.lang = "en-US"; recognition.interimResults = true; recognition.continuous = false; recognition.maxAlternatives = 5;
+    state.mode = mode; state.listening = true; recognitionCandidates = [];
+    recognition = new SpeechRecognition(); recognition.lang = "en-US"; recognition.interimResults = true; recognition.continuous = false; recognition.maxAlternatives = 5;
     recognition.onstart = () => beginTimer(mode === "boss" ? 4 : 5);
     recognition.onresult = event => handleRecognition(event, mode);
     recognition.onerror = event => handleRecognitionError(event);
-    recognition.onend = () => { if (state.listening) submitAttempt("", mode); };
-    try { recognition.start(); } catch { notice("Microphone is starting. Please try again.／麥克風正在啟動，請稍後再試。"); }
+    recognition.onend = () => { if (state.listening) submitAttempt(bestHeard(recognitionCandidates), mode); };
+    if (mode !== "boss") { $("#micButton").classList.add("is-listening"); $("#micTitle").textContent = "STARTING…"; $("#micHint").textContent = "Allow the microphone, then speak"; }
+    try { recognition.start(); } catch {
+      stopRecognition(); notice("Microphone is starting. Please try again.／麥克風正在啟動，請稍後再試。");
+    }
   }
 
   function beginTimer(seconds) {
@@ -168,14 +174,15 @@
   }
 
   function handleRecognition(event, mode) {
-    const alternatives = []; let finalText = "";
+    const alternatives = [];
     for (let i = event.resultIndex; i < event.results.length; i += 1) {
-      const result = event.results[i]; for (let j = 0; j < result.length; j += 1) alternatives.push(result[j].transcript);
-      if (result.isFinal) finalText += result[0].transcript;
+      const result = event.results[i];
+      for (let j = 0; j < result.length; j += 1) alternatives.push(result[j].transcript);
     }
+    recognitionCandidates.push(...alternatives);
     const target = mode === "boss" ? WORDS[state.bossIndex].word : WORDS[state.index].word;
     const match = alternatives.find(text => isMatch(text, target));
-    if (match) submitAttempt(match, mode); else if (finalText) submitAttempt(finalText, mode);
+    if (match) submitAttempt(match, mode);
   }
 
   function handleRecognitionError(event) {
@@ -186,8 +193,6 @@
   }
 
   function enablePractice(message) { state.practice = true; configurePractice(); notice(message); const input = state.mode === "boss" ? $("#bossInput") : $("#practiceInput"); setTimeout(() => input.focus(), 100); }
-  function normalize(text) { return text.toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim(); }
-  function isMatch(text, target) { return normalize(text).split(" ").includes(target); }
   function cheer(index = state.correct) { return ENCOURAGEMENT[index % ENCOURAGEMENT.length]; }
   function stopRecognition() {
     clearInterval(timerId); state.listening = false; $("#micButton").classList.remove("is-listening");
