@@ -54,7 +54,8 @@
     const targetKey = String(target || "").toLowerCase();
     const variants = ACCEPTED[targetKey] || [target];
     if (variants.some(variant => containsPhrase(text, variant))) return true;
-    if (targetKey === "it’s eighteen degrees celsius.") return matchesEighteenCelsius(text);
+    if (targetKey === "it’s eighteen degrees celsius.") return matchesTemperatureReading(text, ["eighteen", "eight teen", "a teen", "a team"]);
+    if (targetKey === "it’s twenty-five degrees celsius.") return matchesTemperatureReading(text, ["twenty five", "twenty fifth"]);
     return false;
   }
 
@@ -62,15 +63,16 @@
     return variants.some(variant => containsPhrase(text, variant));
   }
 
-  // Children's speech on iPad is frequently split into phonetic chunks:
-  // “eight teen”, “decrees”, or “sell see us”. Check the three required
-  // meaning slots instead of demanding one exact transcript.
-  function matchesEighteenCelsius(text) {
+  // Children's speech on iPad frequently drops “Celsius” or splits words
+  // into phonetic chunks. Require the correct number plus at least one unit
+  // signal, while explicitly rejecting Fahrenheit.
+  function matchesTemperatureReading(text, numberVariants) {
     const heard = normalize(text);
-    const hasEighteen = hasAny(heard, ["eighteen", "eight teen", "a teen", "a team"]);
+    const hasNumber = hasAny(heard, numberVariants);
     const hasDegrees = hasAny(heard, ["degree", "degrees", "decrees", "the grease"]);
     const hasCelsius = hasAny(heard, ["celsius", "celcius", "selsias", "selsius", "sell see us", "sell c us", "cell c us", "sell cs", "c"]);
-    return hasEighteen && hasDegrees && hasCelsius;
+    const saysFahrenheit = hasAny(heard, ["fahrenheit", "fahren heights", "fair and height"]);
+    return hasNumber && (hasDegrees || hasCelsius) && !saysFahrenheit;
   }
 
   function bestHeard(candidates) {

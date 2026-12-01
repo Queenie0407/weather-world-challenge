@@ -75,11 +75,19 @@ for (const transcript of [
   "It is eight teen degrees sell see us.",
   "Eighteen degree celcius.",
   "It's a team decrees sell C us.",
-  "18 degrees C"
+  "18 degrees C",
+  "eighteen degrees",
+  "18 degrees"
 ]) {
   assert.equal(isMatch(transcript, "It’s eighteen degrees Celsius."), true, `temperature sentence should accept: ${transcript}`);
 }
 for (const transcript of ["It's eighty degrees Celsius.", "It's eighteen degrees Fahrenheit.", "It's twenty-five degrees Celsius."]) {
   assert.equal(isMatch(transcript, "It’s eighteen degrees Celsius."), false, `temperature sentence should reject: ${transcript}`);
+}
+for (const transcript of ["twenty-five degrees", "25 degrees", "It is twenty fifth degrees", "twenty five Celsius", "25° C"]) {
+  assert.equal(isMatch(transcript, "It’s twenty-five degrees Celsius."), true, `twenty-five sentence should accept: ${transcript}`);
+}
+for (const transcript of ["eighteen degrees", "twenty degrees", "twenty-five degrees Fahrenheit"]) {
+  assert.equal(isMatch(transcript, "It’s twenty-five degrees Celsius."), false, `twenty-five sentence should reject: ${transcript}`);
 }
 console.log("Speech matcher: all Level 6 sentence patterns passed.");
