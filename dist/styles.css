@@ -32,10 +32,13 @@
 .app[data-theme="storm"] .world{filter:saturate(.72) brightness(.78) hue-rotate(18deg)}
 .app[data-theme="gear"] .world{filter:saturate(.86) sepia(.16)}
 .app[data-theme="station"] .world{filter:saturate(1.2) hue-rotate(42deg)}
+.app[data-theme="studio"] .world{filter:saturate(1.28) brightness(1.04) hue-rotate(62deg)}
 .app[data-level="2"] .spell-card{border-color:#ffbd6b}.app[data-level="3"] .spell-card{border-color:#9d8df5}
 .app[data-level="4"] .spell-card{border-color:#77d79a}.app[data-level="5"] .spell-card{border-color:#67d9e8}
+.app[data-level="6"] .spell-card{border-color:#ff6f91;box-shadow:0 18px 45px rgba(194,45,104,.28)}
 .boss-enemy{position:absolute;z-index:2;left:7%;top:50%;display:block;width:clamp(180px,22vw,330px);aspect-ratio:1;border:8px solid rgba(255,255,255,.72);border-radius:50%;background-image:url("assets/boss-atlas.png");background-repeat:no-repeat;background-size:300% 200%;box-shadow:0 18px 0 rgba(15,42,68,.22),0 30px 60px rgba(9,25,46,.38);transform:translateY(-50%);animation:bossAtlasHover 1.35s ease-in-out infinite}
 .boss-enemy.boss-grumble{background-position:0 0;opacity:1}.boss-enemy.boss-thermo{background-position:50% 0}.boss-enemy.boss-thunderfang{background-position:100% 0}.boss-enemy.boss-gear{background-position:0 100%}.boss-enemy.boss-phantom{background-position:50% 100%}
+.boss-enemy.guardian-puffi{background-position:100% 100%}
 .boss-orbs{flex-wrap:wrap}.boss-orbs i{flex:0 0 53px}.boss-screen.is-winning .boss-enemy{animation:bossAtlasDefeat 1.2s both}
 @keyframes bossAtlasHover{50%{transform:translateY(calc(-50% - 10px)) scale(1.04)}}@keyframes bossAtlasDefeat{to{transform:translate(-85vw,-50vh) scale(.15) rotate(-540deg);opacity:0}}
 .result-hero{position:relative;display:grid;place-items:center}.guardian-crown,.guardian-cape,.guardian-badge,.guardian-aura{display:none}
@@ -47,3 +50,14 @@
 @keyframes guardianSpin{to{transform:rotate(360deg)}}
 @media(max-width:980px){.boss-enemy{left:-4%;opacity:.48}.final-victory .result-hero{position:absolute;right:-8vw;bottom:-6vh;opacity:.9}}
 @media(max-width:760px){.boss-enemy{left:-18%;width:260px}.boss-orbs{gap:7px;margin:12px}.boss-orbs i{flex-basis:43px;width:43px;height:43px;font-size:1.3rem}.final-victory .result-hero{opacity:.55}}
+
+/* Weather Reporter Studio */
+.level-six:before{background:linear-gradient(#ff93b3 0 35%,#8158ad 36% 68%,#3f3b69 69%)}
+.long-phrase h2{font-size:clamp(1.65rem,3.25vw,3.15rem);line-height:1.05}.boss-card.long-phrase .boss-word strong{font-size:clamp(1.55rem,3vw,2.8rem);line-height:1.08}
+.app[data-level="6"] .spell-header small{font-size:0}.app[data-level="6"] .spell-header small:after{content:"SAY THE SENTENCE";font-size:.62rem}
+.app[data-level="6"] .boss-screen{background:radial-gradient(circle at 50% 30%,rgba(255,82,139,.5),rgba(42,28,86,.88))}
+.app[data-level="6"] .boss-tag{color:#fff;background:linear-gradient(90deg,#ff3e69,#bd3ef2);box-shadow:0 0 20px rgba(255,62,105,.42)}
+.app[data-level="6"] .boss-orbs i.done{background:linear-gradient(135deg,#ff4d83,#7ee2ff)}
+.app[data-level="6"] .boss-screen.is-winning .boss-enemy{animation:studioCelebrate .65s ease-in-out 3 alternate both}
+@keyframes studioCelebrate{to{transform:translateY(-55%) scale(1.12) rotate(5deg);filter:drop-shadow(0 0 28px #fff68a)}}
+@media(max-width:760px){.long-phrase h2{font-size:1.65rem}.boss-card.long-phrase .boss-word strong{font-size:1.5rem}.level-six .node-copy b{font-size:1rem}}

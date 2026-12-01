@@ -37,7 +37,7 @@ console.log("Speech matcher: all Level 1 cases passed.");
 const extended = {
   hot: ["hot"], warm: ["warm", "worm"], cool: ["cool"], cold: ["cold"],
   stormy: ["stormy", "storm"], foggy: ["foggy", "fog"], snowy: ["snowy", "snow"],
-  thundering: ["thundering", "thunder ring"], lightning: ["lightning", "lightening"],
+  thunder: ["thunder", "thunder sound"], lightning: ["lightning", "lightening"],
   umbrella: ["umbrella"], raincoat: ["raincoat", "rain coat"], jacket: ["jacket"], shoes: ["shoe", "shoes"],
   sunglasses: ["sunglasses", "sun glasses"], scarf: ["scarf"], gloves: ["glove", "gloves"],
   weather: ["weather", "whether"], forecast: ["forecast", "fore cast"], temperature: ["temperature", "tempature"],
@@ -48,3 +48,26 @@ for (const [target, transcripts] of Object.entries(extended)) {
   assert.equal(isMatch("banana", target), false, `${target} should reject unrelated speech`);
 }
 console.log("Speech matcher: all Level 2–5 cases passed.");
+
+const sentences = {
+  "How’s the weather?": ["How's the weather?", "How is the weather?"],
+  "It’s rainy.": ["It's rainy.", "It is raining."],
+  "Is it cold?": ["Is it cold?"],
+  "No, it isn’t.": ["No, it isn't.", "No it is not."],
+  "It’s twenty-five degrees Celsius.": ["It's twenty-five degrees Celsius.", "It is 25 degrees Celsius."],
+  "It’s warm.": ["It is warm.", "It's worm."],
+  "Take an umbrella.": ["Take an umbrella.", "Take umbrella."],
+  "Wear your raincoat.": ["Wear your rain coat.", "Where your raincoat."],
+  "Today is cloudy and cool.": ["Today is cloudy and cool.", "Today it's cloudy and cool."],
+  "Wear a jacket and a scarf.": ["Wear a jacket and a scarf.", "Wear jacket and scarf."],
+  "Good morning!": ["Good morning!"],
+  "It’s rainy and cool.": ["It's rainy and cool."],
+  "It’s eighteen degrees Celsius.": ["It is eighteen degrees Celsius.", "It's 18 degrees Celsius."],
+  "Take an umbrella and wear a raincoat.": ["Take an umbrella and wear a raincoat.", "Take umbrella and wear raincoat."]
+};
+for (const [target, transcripts] of Object.entries(sentences)) {
+  for (const transcript of transcripts) assert.equal(isMatch(transcript, target), true, `${target} should accept: ${transcript}`);
+  assert.equal(isMatch("banana weather banana", target), false, `${target} should reject unrelated speech`);
+}
+assert.equal(normalize("It is 25 degrees Celsius"), "it is twenty five degrees celsius");
+console.log("Speech matcher: all Level 6 sentence patterns passed.");

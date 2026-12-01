@@ -56,7 +56,7 @@
         word("stormy", "⛈️", "STOR-mee", "STORM CLIFF", "rainy-obstacle", "rainy", "The storm power charges your shield!", "暴風能量充滿了護盾！"),
         word("foggy", "🌫️", "FOG-ee", "MIST MAZE", "cloudy-obstacle", "cloudy", "The fog parts to reveal the trail!", "濃霧散開，露出小徑！"),
         word("snowy", "🌨️", "SNOH-ee", "SNOWY RIDGE", "cloudy-obstacle", "cloudy", "Snowflakes build a sparkling stair!", "雪花搭成閃亮階梯！"),
-        word("thundering", "🌩️", "THUN-der-ing", "THUNDER DRUM", "windy-obstacle", "windy", "The thunder drum powers the lift!", "雷鼓啟動了升降台！", 6),
+        word("thunder", "🌩️", "THUN-der", "THUNDER DRUM", "windy-obstacle", "windy", "The thunder drum powers the lift!", "雷鼓啟動了升降台！", 6),
         word("lightning", "⚡", "LITE-ning", "LIGHTNING PEAK", "sunny-obstacle", "sunny", "Lightning unlocks the mountain crown!", "閃電解開了山頂封印！", 6)
       ]
     },
@@ -81,7 +81,7 @@
     },
     {
       id: 5, title: "Weather Station", boss: "Forecast Phantom", bossClass: "boss-phantom", theme: "station",
-      safeTitle: "Weather World is saved!", resultZh: "天氣世界得救了！Puffi 已變身為天氣守護勇士！",
+      safeTitle: "Weather Station is restored!", resultZh: "天氣觀測站恢復運作了！最後的主播挑戰已解鎖！",
       intro: [
         ["This is it—the Weather Station!", "最後一站——天氣觀測站！"],
         ["The Forecast Phantom scrambled every report.", "Forecast Phantom 打亂了所有天氣報告。"],
@@ -94,6 +94,37 @@
         word("temperature", "🌡️", "TEM-pruh-cher", "THERMOMETER CORE", "sunny-obstacle", "sunny", "The temperature core is stable!", "溫度核心穩定了！", 7),
         word("degree", "°", "dih-GREE", "DEGREE DIAL", "cloudy-obstacle", "cloudy", "The degree dial clicks into place!", "度數轉盤回到正確位置！", 6),
         word("Celsius", "℃", "SEL-see-us", "CELSIUS BEACON", "sunny-obstacle", "sunny", "The Celsius beacon shines across the world!", "攝氏信標照亮整個天氣世界！", 7)
+      ]
+    },
+    {
+      id: 6, title: "Weather Reporter Studio", boss: "Live Broadcast", bossClass: "guardian-puffi", theme: "studio",
+      bossTitle: "Go Live with Puffi!",
+      bossInstruction: "Deliver the five-part weather report before the ON AIR timer ends.",
+      safeTitle: "You’re a Weather Reporter!", resultZh: "直播成功！Puffi 已變身為天氣守護勇士，你也成為英語天氣主播！",
+      intro: [
+        ["Welcome to the Weather Reporter Studio!", "歡迎來到天氣主播攝影棚！"],
+        ["Now we’ll turn your weather words into sentences.", "現在要把學過的天氣單字變成完整句子。"],
+        ["Listen, speak, and fill the audience energy meter!", "仔細聽、勇敢說，讓觀眾能量條充滿！"],
+        ["Ready, Weather Reporter? You’re on air!", "準備好了嗎，天氣主播？即將直播！"]
+      ],
+      words: [
+        word("How’s the weather?", "🎤", "HOWZ the WETH-er?", "WEATHER QUESTION", "windy-obstacle", "windy", "The studio microphone is live!", "攝影棚麥克風已開啟！", 9),
+        word("It’s rainy.", "🌧️", "its RAY-nee", "WEATHER ANSWER", "rainy-obstacle", "rainy", "Rain appears on the weather screen!", "天氣螢幕出現下雨畫面！", 8),
+        word("Is it cold?", "🧊", "iz it KOHLD?", "TEMPERATURE QUESTION", "cloudy-obstacle", "cloudy", "The temperature camera zooms in!", "溫度攝影機拉近畫面！", 8),
+        word("No, it isn’t.", "🙅", "NO, it IZ-unt", "TEMPERATURE ANSWER", "windy-obstacle", "windy", "Correct—the cold alarm turns off!", "答對了，寒冷警報解除！", 9),
+        word("It’s twenty-five degrees Celsius.", "🌡️", "its TWEN-tee-five dih-GREEZ SEL-see-us", "TEMPERATURE REPORT", "sunny-obstacle", "sunny", "The temperature graphic lights up!", "溫度圖卡亮起來了！", 12),
+        word("It’s warm.", "🌤️", "its WORM", "TEMPERATURE SUMMARY", "sunny-obstacle", "sunny", "Warm sunshine fills the studio!", "溫暖陽光照進攝影棚！", 8),
+        word("Take an umbrella.", "☂️", "TAYK an um-BREL-uh", "GEAR ADVICE", "rainy-obstacle", "rainy", "The umbrella tip appears on screen!", "螢幕顯示攜帶雨傘的提醒！", 10),
+        word("Wear your raincoat.", "🧥", "WAIR your RAYN-koht", "GEAR ADVICE", "rainy-obstacle", "rainy", "The raincoat graphic is ready!", "雨衣圖卡準備好了！", 10),
+        word("Today is cloudy and cool.", "🌥️", "tuh-DAY iz KLOW-dee and KOOL", "COMBINED FORECAST", "cloudy-obstacle", "cloudy", "Two weather signals connect!", "兩個天氣訊號連線成功！", 11),
+        word("Wear a jacket and a scarf.", "🧣", "WAIR a JAK-it and a SKARF", "CLOTHING ADVICE", "windy-obstacle", "windy", "The outfit board is complete!", "穿搭建議圖板完成！", 11)
+      ],
+      bossWords: [
+        word("Good morning!", "🌅", "GOOD MOR-ning", "LIVE REPORT 1", "sunny-obstacle", "sunny", "The broadcast begins!", "直播開始！", 8),
+        word("How’s the weather?", "🎤", "HOWZ the WETH-er?", "LIVE REPORT 2", "windy-obstacle", "windy", "Ask the audience clearly!", "清楚地向觀眾提問！", 9),
+        word("It’s rainy and cool.", "🌧️", "its RAY-nee and KOOL", "LIVE REPORT 3", "rainy-obstacle", "rainy", "The forecast map comes alive!", "天氣預報地圖動起來了！", 10),
+        word("It’s eighteen degrees Celsius.", "🌡️", "its ay-TEEN dih-GREEZ SEL-see-us", "LIVE REPORT 4", "cloudy-obstacle", "cloudy", "The live temperature is on screen!", "即時溫度顯示成功！", 12),
+        word("Take an umbrella and wear a raincoat.", "☂️", "TAYK an um-BREL-uh and WAIR a RAYN-koht", "LIVE REPORT 5", "rainy-obstacle", "rainy", "Perfect advice—the report is complete!", "完美建議，播報完成！", 13)
       ]
     }
   ];

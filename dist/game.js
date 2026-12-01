@@ -26,6 +26,7 @@
   }
   const sound = makeSound();
   const words = () => level.words;
+  const bossWords = () => level.bossWords || level.words;
   const key = id => `puffi-level-${id}-cleared`;
   const cleared = id => { try { return localStorage.getItem(key(id)) === "true"; } catch { return false; } };
   const unlocked = id => id === 1 || cleared(id - 1) || new URLSearchParams(location.search).get("unlock") === "all";
@@ -75,6 +76,7 @@
     state.locked = false; const item = words()[state.index], path = words().length === 1 ? 100 : 10 + state.index * (86 / (words().length - 1));
     app.dataset.weather = item.weather; $("#stageLabel").textContent = item.stage; $("#distanceLabel").textContent = `${state.index + 1} / ${words().length}`;
     $("#targetWord").textContent = item.word; $("#sceneIcon").textContent = item.icon; $("#phonetic").textContent = item.phonetic;
+    $("#spellCard").classList.toggle("long-phrase", item.word.length > 15);
     $("#timer").textContent = item.seconds; $("#micTitle").textContent = "TAP TO SPEAK"; $("#micHint").textContent = `You have ${item.seconds} seconds`;
     $("#feedback").textContent = ""; $("#feedback").className = "feedback"; $("#obstacle").className = `obstacle ${item.obstacle}`;
     $("#journeyBar").style.width = `${path}%`; $("#mapPuffi").style.left = `${path}%`; $("#practiceInput").value = ""; $("#practiceInput").placeholder = item.word;
@@ -95,7 +97,7 @@
     if (platform.unsupportedIOSContext) { enablePractice("On iPad, open this page directly in Safari.／請在 iPad Safari 分頁直接開啟。"); return; }
     sound.prepareVoice(); if ("speechSynthesis" in window) speechSynthesis.cancel(); state.mode = mode; state.listening = true; candidates = [];
     recognition = new SpeechRecognition(); recognition.lang = "en-US"; recognition.interimResults = true; recognition.continuous = false; recognition.maxAlternatives = 5;
-    recognition.onstart = () => beginTimer((mode === "boss" ? words()[state.bossIndex] : words()[state.index]).seconds);
+    recognition.onstart = () => beginTimer((mode === "boss" ? bossWords()[state.bossIndex] : words()[state.index]).seconds);
     recognition.onresult = event => handleRecognition(event, mode); recognition.onerror = handleRecognitionError;
     recognition.onend = () => { if (state.listening) submitAttempt(bestHeard(candidates), mode); };
     if (mode !== "boss") { $("#micButton").classList.add("is-listening"); $("#micTitle").textContent = "STARTING…"; $("#micHint").textContent = "Allow the microphone, then speak"; }
@@ -109,7 +111,7 @@
   function handleRecognition(event, mode) {
     const alternatives = [];
     for (let i = event.resultIndex; i < event.results.length; i += 1) for (let j = 0; j < event.results[i].length; j += 1) alternatives.push(event.results[i][j].transcript);
-    candidates.push(...alternatives); const target = mode === "boss" ? words()[state.bossIndex].word : words()[state.index].word;
+    candidates.push(...alternatives); const target = mode === "boss" ? bossWords()[state.bossIndex].word : words()[state.index].word;
     const match = alternatives.find(text => isMatch(text, target)); if (match) { serviceFailures = 0; submitAttempt(match, mode); }
   }
   function handleRecognitionError(event) {
@@ -129,7 +131,8 @@
   function submitAttempt(text, mode) {
     if ((!state.listening && !state.practice) || state.locked) return;
     stopRecognition(); const index = mode === "boss" ? state.bossIndex : state.index; state.attempts += 1;
-    if (mode === "boss") resolveBoss(isMatch(text, words()[index].word), text); else resolveLevel(isMatch(text, words()[index].word), text);
+    const target = mode === "boss" ? bossWords()[index].word : words()[index].word;
+    if (mode === "boss") resolveBoss(isMatch(text, target), text); else resolveLevel(isMatch(text, target), text);
   }
   function resolveLevel(correct, heard) {
     state.locked = true; const item = words()[state.index], feedback = $("#feedback");
@@ -147,28 +150,31 @@
   function nextChallenge() { state.index += 1; if (state.index >= words().length) { startBoss(); return; } sound.effect("fly", .32); loadChallenge(); setTimeout(() => speak(words()[state.index].word), 280); }
   function startBoss() {
     sound.stop(); state.locked = false; state.bossIndex = 0; state.mode = "boss"; app.dataset.scene = "boss"; app.dataset.weather = words()[0].weather;
-    $("#bossEnemy").className = `boss-enemy ${level.bossClass}`; $("#bossTitle").textContent = `Stop ${level.boss}!`;
-    $("#bossInstruction").textContent = `Say all ${words().length} words before ${level.boss} strikes.`; $("#bossInstructionZh").textContent = `依序念出 ${words().length} 個單字，完成最後的聲音魔法！`;
-    $("#bossOrbs").innerHTML = words().map(item => `<i title="${item.word}">${item.icon}</i>`).join("");
-    showScreen("bossScreen"); configurePractice(); loadBossWord(); speak(`Final spell! Stop ${level.boss}!`, true);
+    $("#bossEnemy").className = `boss-enemy ${level.bossClass}`; $("#bossTitle").textContent = level.bossTitle || `Stop ${level.boss}!`;
+    $(".boss-tag").textContent = level.id === 6 ? "ON AIR · AUDIENCE ENERGY" : "FINAL WEATHER SPELL";
+    $("#bossInstruction").textContent = level.bossInstruction || `Say all ${bossWords().length} words before ${level.boss} strikes.`;
+    $("#bossInstructionZh").textContent = level.id === 6 ? "完成五段直播天氣播報，讓觀眾能量全滿！" : `依序念出 ${bossWords().length} 個單字，完成最後的聲音魔法！`;
+    $("#bossOrbs").innerHTML = bossWords().map(item => `<i title="${item.word}">${item.icon}</i>`).join("");
+    showScreen("bossScreen"); configurePractice(); loadBossWord(); speak(level.id === 6 ? "We are live! Give your weather report!" : `Final spell! Stop ${level.boss}!`, true);
   }
   function loadBossWord() {
-    state.locked = false; const item = words()[state.bossIndex]; $("#bossWord").textContent = item.word; $("#bossTimer").textContent = item.seconds;
+    state.locked = false; const item = bossWords()[state.bossIndex]; $("#bossWord").textContent = item.word; $("#bossTimer").textContent = item.seconds;
+    $(".boss-card").classList.toggle("long-phrase", item.word.length > 15);
     $("#bossFeedback").textContent = ""; $("#bossFeedback").className = "feedback"; $("#bossInput").value = ""; $("#bossInput").placeholder = item.word; app.dataset.weather = item.weather; setTimeout(() => speak(item.word), 260);
   }
   function resolveBoss(correct, heard) {
     const feedback = $("#bossFeedback");
-    if (!correct) { state.combo = 0; state.hearts = Math.max(0, state.hearts - 1); feedback.textContent = heard ? `Try again — say “${words()[state.bossIndex].word}”.` : `Time's up — say “${words()[state.bossIndex].word}”.`; feedback.className = "feedback bad"; sound.effect("wrong", .45); setTimeout(() => { state.locked = false; }, 450); return; }
+    if (!correct) { state.combo = 0; state.hearts = Math.max(0, state.hearts - 1); feedback.textContent = heard ? `Try again — say “${bossWords()[state.bossIndex].word}”.` : `Time's up — say “${bossWords()[state.bossIndex].word}”.`; feedback.className = "feedback bad"; sound.effect("wrong", .45); setTimeout(() => { state.locked = false; }, 450); return; }
     state.locked = true; state.correct += 1; state.combo += 1; state.bestCombo = Math.max(state.bestCombo, state.combo); state.score += 150;
     $$("#bossOrbs i")[state.bossIndex].classList.add("done"); feedback.textContent = `${PRAISE[(state.correct - 1) % PRAISE.length][0]} Magic locked! ✦`; feedback.className = "feedback good"; sound.effect("correct", .65);
-    state.bossIndex += 1; if (state.bossIndex >= words().length) { $("#bossScreen").classList.add("is-winning"); sound.effect("clear", .8); state.score += 250; setTimeout(showResult, 1500); } else setTimeout(loadBossWord, 700);
+    state.bossIndex += 1; if (state.bossIndex >= bossWords().length) { $("#bossScreen").classList.add("is-winning"); sound.effect("clear", .8); state.score += 250; setTimeout(showResult, 1500); } else setTimeout(loadBossWord, 700);
   }
   function showResult() {
     try { localStorage.setItem(key(level.id), "true"); } catch {} hydrateMap(); app.dataset.scene = "result"; app.dataset.weather = "sunny"; showScreen("resultScreen");
-    const accuracy = Math.round(state.correct / Math.max(1, state.attempts) * 100), stars = accuracy >= 90 ? 3 : accuracy >= 65 ? 2 : 1, final = level.id === 5;
+    const accuracy = Math.round(state.correct / Math.max(1, state.attempts) * 100), stars = accuracy >= 90 ? 3 : accuracy >= 65 ? 2 : 1, final = level.id === LEVELS.length;
     $("#stars").className = `stars ${stars === 2 ? "two" : stars === 1 ? "one" : ""}`; $("#finalScore").textContent = state.score; $("#finalCombo").textContent = `×${state.bestCombo}`; $("#finalAccuracy").textContent = `${accuracy}%`;
     $("#resultLevelTag").textContent = final ? "ALL 5 LEVELS COMPLETE" : `LEVEL ${level.id} COMPLETE`; $("#resultTitle").textContent = level.safeTitle; $("#resultZh").textContent = level.resultZh;
-    $("#resultMessage").textContent = final ? "Your English voice magic saved every island!" : stars === 3 ? `${level.boss} flew away! The next island is unlocked.` : "Great work! The next island is unlocked—practice again for three stars.";
+    $("#resultMessage").textContent = final ? "Your live English weather report was a huge success!" : stars === 3 ? `${level.boss} flew away! The next island is unlocked.` : "Great work! The next island is unlocked—practice again for three stars.";
     $("#encouragementLine").textContent = final ? "Puffi transformed! You are both Weather World Guardians!" : "Keep going, Weather Hero—your English power is growing!";
     $("#resultScreen").classList.toggle("final-victory", final); $("#resultPuffi").alt = final ? "Puffi transformed into a Weather Guardian" : "Puffi celebrating";
     buildConfetti(); speak(final ? "Amazing! We saved Weather World together!" : `Amazing! ${level.title} is safe!`, true);

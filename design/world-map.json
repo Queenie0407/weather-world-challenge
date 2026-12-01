@@ -10,12 +10,13 @@
     "kind": "guided-level-select",
     "nodes": [
       { "id": "level-1", "x": 210, "y": 570, "title": "Sky Island Escape", "status": "open", "words": ["rainy", "sunny", "windy", "cloudy"] },
-      { "id": "level-2", "x": 475, "y": 350, "title": "Temperature Canyon", "status": "coming-soon", "words": ["hot", "warm", "cool", "cold"] },
-      { "id": "level-3", "x": 745, "y": 535, "title": "Thunder Mountain", "status": "coming-soon", "words": ["stormy", "foggy", "snowy", "thundering", "lightning"] },
-      { "id": "level-4", "x": 1010, "y": 300, "title": "Gear Factory", "status": "coming-soon", "words": ["umbrella", "raincoat", "jacket", "shoes", "sunglasses", "scarf", "gloves"] },
-      { "id": "level-5", "x": 1260, "y": 510, "title": "Weather Station", "status": "coming-soon", "words": ["weather", "forecast", "temperature", "degree", "Celsius"] }
+      { "id": "level-2", "x": 374, "y": 340, "title": "Temperature Canyon", "status": "progressive-unlock", "words": ["hot", "warm", "cool", "cold"] },
+      { "id": "level-3", "x": 619, "y": 560, "title": "Thunder Mountain", "status": "progressive-unlock", "words": ["stormy", "foggy", "snowy", "thunder", "lightning"] },
+      { "id": "level-4", "x": 850, "y": 340, "title": "Gear Factory", "status": "progressive-unlock", "words": ["umbrella", "raincoat", "jacket", "shoes", "sunglasses", "scarf", "gloves"] },
+      { "id": "level-5", "x": 1080, "y": 560, "title": "Weather Station", "status": "progressive-unlock", "words": ["weather", "forecast", "temperature", "degree", "Celsius"] },
+      { "id": "level-6", "x": 1295, "y": 360, "title": "Weather Reporter Studio", "status": "progressive-unlock", "sentences": ["How’s the weather?", "It’s rainy.", "Is it cold?", "No, it isn’t.", "It’s twenty-five degrees Celsius.", "It’s warm."] }
     ],
-    "edges": [["level-1", "level-2"], ["level-2", "level-3"], ["level-3", "level-4"], ["level-4", "level-5"]]
+    "edges": [["level-1", "level-2"], ["level-2", "level-3"], ["level-3", "level-4"], ["level-4", "level-5"], ["level-5", "level-6"]]
   },
   "render_order": ["sky", "far-clouds", "route", "islands", "puffi", "labels", "ui"],
   "interaction": { "open_node": "starts-level", "locked_node": "shows-word-preview", "completion": "marks-node-cleared" }
