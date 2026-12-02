@@ -2,7 +2,7 @@
   "use strict";
   const LEVELS = window.PuffiLevels;
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const { normalize, isMatch, bestHeard, detectPlatform, shouldAutoRetry } = window.PuffiSpeech;
+  const { normalize, isMatch, bestHeard, detectPlatform, shouldAutoRetry, shouldEvaluateRecognition } = window.PuffiSpeech;
   const platform = detectPlatform({ userAgent: navigator.userAgent, platform: navigator.platform, maxTouchPoints: navigator.maxTouchPoints, standalone: navigator.standalone });
   const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
   const app = $("#app"), screens = $$(".screen");
@@ -118,10 +118,15 @@
     clearInterval(timerId); timerId = setInterval(() => { left -= 1; timer.textContent = Math.max(0, left); if (left <= 0) { clearInterval(timerId); try { recognition.stop(); } catch { submitAttempt("", state.mode); } } }, 1000);
   }
   function handleRecognition(event, mode) {
-    const alternatives = [];
-    for (let i = event.resultIndex; i < event.results.length; i += 1) for (let j = 0; j < event.results[i].length; j += 1) alternatives.push(event.results[i][j].transcript);
-    candidates.push(...alternatives); const target = mode === "boss" ? bossWords()[state.bossIndex].word : words()[state.index].word;
-    const match = alternatives.find(text => isMatch(text, target)); if (match) { serviceFailures = 0; submitAttempt(match, mode); }
+    const alternatives = [], primaryParts = []; let allFinal = true;
+    for (let i = 0; i < event.results.length; i += 1) {
+      const result = event.results[i]; primaryParts.push(result[0].transcript); if (!result.isFinal) allFinal = false;
+      if (i >= event.resultIndex) for (let j = 0; j < result.length; j += 1) alternatives.push(result[j].transcript);
+    }
+    const cumulative = primaryParts.join(" ").trim(); candidates.push(...alternatives, cumulative);
+    const target = mode === "boss" ? bossWords()[state.bossIndex].word : words()[state.index].word;
+    if (!shouldEvaluateRecognition(target, allFinal)) return;
+    const match = [cumulative, ...alternatives].find(text => isMatch(text, target)); if (match) { serviceFailures = 0; submitAttempt(match, mode); }
   }
   function handleRecognitionError(event, mode = state.mode) {
     const error = event.error || "unknown"; stopRecognition(true);

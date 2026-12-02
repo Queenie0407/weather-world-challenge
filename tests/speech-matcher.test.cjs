@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { isMatch, normalize, detectPlatform, shouldAutoRetry } = require("../dist/speech-matcher.js");
+const { isMatch, normalize, detectPlatform, shouldAutoRetry, shouldEvaluateRecognition, bestHeard, isSentenceTarget } = require("../dist/speech-matcher.js");
 
 const cases = {
   rainy: ["rainy", "Rainy!", "rainy day", "rainey", "rain"],
@@ -34,6 +34,13 @@ assert.equal(ipadChrome.unsupportedIOSContext, true);
 assert.equal(shouldAutoRetry("aborted", 0), true);
 assert.equal(shouldAutoRetry("aborted", 1), false);
 assert.equal(shouldAutoRetry("network", 0), false);
+assert.equal(isSentenceTarget("rainy"), false);
+assert.equal(isSentenceTarget("It’s rainy."), true);
+assert.equal(shouldEvaluateRecognition("rainy", false), true);
+assert.equal(shouldEvaluateRecognition("It’s rainy.", false), false);
+assert.equal(shouldEvaluateRecognition("It’s rainy.", true), true);
+assert.equal(bestHeard(["it is", "it is eighteen degrees", "it is eighteen degrees celsius"]), "it is eighteen degrees celsius");
+assert.equal(bestHeard(["wear a jacket", "wear a jacket and a scarf", "wear a"]), "wear a jacket and a scarf");
 
 console.log("Speech matcher: all Level 1 cases passed.");
 
@@ -72,6 +79,10 @@ for (const [target, transcripts] of Object.entries(sentences)) {
   for (const transcript of transcripts) assert.equal(isMatch(transcript, target), true, `${target} should accept: ${transcript}`);
   assert.equal(isMatch("banana weather banana", target), false, `${target} should reject unrelated speech`);
 }
+assert.equal(isMatch("today cloudy", "Today is cloudy and cool."), true);
+assert.equal(isMatch("cloudy", "Today is cloudy and cool."), false);
+assert.equal(isMatch("umbrella wear raincoat", "Take an umbrella and wear a raincoat."), true);
+assert.equal(isMatch("umbrella", "Take an umbrella."), false);
 assert.equal(normalize("It is 25 degrees Celsius"), "it is twenty five degrees celsius");
 for (const transcript of [
   "It's 18° Celsius.",

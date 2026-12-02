@@ -56,6 +56,7 @@
     if (variants.some(variant => containsPhrase(text, variant))) return true;
     if (targetKey === "it’s eighteen degrees celsius.") return matchesTemperatureReading(text, ["eighteen", "eight teen", "a teen", "a team"]);
     if (targetKey === "it’s twenty-five degrees celsius.") return matchesTemperatureReading(text, ["twenty five", "twenty fifth"]);
+    if (isSentenceTarget(target)) return matchesSentenceCoverage(text, target);
     return false;
   }
 
@@ -76,7 +77,24 @@
   }
 
   function bestHeard(candidates) {
-    return (candidates || []).map(normalize).find(Boolean) || "";
+    return (candidates || []).map(normalize).filter(Boolean).reduce((best, current) => {
+      const bestScore = best ? best.split(" ").length * 100 + best.length : 0;
+      const currentScore = current.split(" ").length * 100 + current.length;
+      return currentScore >= bestScore ? current : best;
+    }, "");
+  }
+
+  function isSentenceTarget(target) {
+    return normalize(target).includes(" ");
+  }
+
+  function matchesSentenceCoverage(text, target) {
+    const ignored = new Set(["a", "an", "and", "is", "isn", "it", "s", "t", "the", "this", "your"]);
+    const targetWords = [...new Set(normalize(target).split(" ").filter(word => word && !ignored.has(word)))];
+    if (targetWords.length < 2) return false;
+    const heardWords = new Set(normalize(text).split(" "));
+    const matches = targetWords.filter(word => heardWords.has(word)).length;
+    return matches >= Math.max(2, Math.ceil(targetWords.length * .66));
   }
 
   function detectPlatform({ userAgent = "", platform = "", maxTouchPoints = 0, standalone = false } = {}) {
@@ -89,5 +107,9 @@
     return error === "aborted" && priorRetries < 1;
   }
 
-  return { ACCEPTED, normalize, isMatch, bestHeard, detectPlatform, shouldAutoRetry };
+  function shouldEvaluateRecognition(target, allFinal) {
+    return !isSentenceTarget(target) || Boolean(allFinal);
+  }
+
+  return { ACCEPTED, normalize, isMatch, bestHeard, detectPlatform, shouldAutoRetry, shouldEvaluateRecognition, isSentenceTarget };
 });
