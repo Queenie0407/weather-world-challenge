@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { isMatch, normalize, detectPlatform } = require("../dist/speech-matcher.js");
+const { isMatch, normalize, detectPlatform, shouldAutoRetry } = require("../dist/speech-matcher.js");
 
 const cases = {
   rainy: ["rainy", "Rainy!", "rainy day", "rainey", "rain"],
@@ -31,6 +31,9 @@ assert.equal(ipadDesktopSafari.unsupportedIOSContext, false);
 
 const ipadChrome = detectPlatform({ userAgent: "Mozilla/5.0 (iPad; CPU OS 27_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/140.0 Mobile/15E148 Safari/604.1", platform: "iPad", maxTouchPoints: 5 });
 assert.equal(ipadChrome.unsupportedIOSContext, true);
+assert.equal(shouldAutoRetry("aborted", 0), true);
+assert.equal(shouldAutoRetry("aborted", 1), false);
+assert.equal(shouldAutoRetry("network", 0), false);
 
 console.log("Speech matcher: all Level 1 cases passed.");
 

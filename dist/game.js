@@ -2,13 +2,13 @@
   "use strict";
   const LEVELS = window.PuffiLevels;
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const { normalize, isMatch, bestHeard, detectPlatform } = window.PuffiSpeech;
+  const { normalize, isMatch, bestHeard, detectPlatform, shouldAutoRetry } = window.PuffiSpeech;
   const platform = detectPlatform({ userAgent: navigator.userAgent, platform: navigator.platform, maxTouchPoints: navigator.maxTouchPoints, standalone: navigator.standalone });
   const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
   const app = $("#app"), screens = $$(".screen");
   const PRAISE = [["Great speaking!", "說得真棒！"], ["Super clear!", "發音很清楚！"], ["Voice magic activated!", "聲音魔法啟動！"], ["Awesome pronunciation!", "發音太厲害了！"], ["You’ve got it!", "你成功了！"]];
   const PATHS = { rainy: "sound/weather-rain.mp3", sunny: "sound/weather-sunny.mp3", windy: "sound/weather-windy.mp3", cloudy: "sound/weather-cloudy.mp3", fly: "sound/puffi-fly.mp3", tap: "sound/ui-tap.mp3", correct: "sound/answer-correct.mp3", wrong: "sound/answer-wrong.mp3", clear: "sound/level-clear.mp3" };
-  let level = LEVELS[0], introIndex = 0, introStarted = false, recognition = null, candidates = [], timerId, noticeId, serviceFailures = 0;
+  let level = LEVELS[0], introIndex = 0, introStarted = false, recognition = null, candidates = [], timerId, retryTimer, noticeId, serviceFailures = 0, abortedRetries = 0, recognitionStarted = false;
   let state = freshState();
 
   function freshState() {
@@ -93,21 +93,28 @@
     $("#hearts").setAttribute("aria-label", `${state.hearts} hearts`); $("#comboValue").textContent = `×${state.combo}`;
     $("#dangerBar").style.width = `${Math.min(94, 28 + (3 - state.hearts) * 24)}%`; $("#grumble").style.left = `${-1 + (3 - state.hearts) * 5}%`;
   }
-  function startRecognition(mode) {
+  function startRecognition(mode, automaticRetry = false) {
     if (state.listening || state.locked) return;
     if (!SpeechRecognition) { notice("Use Safari on iPhone or iPad, or Chrome on Android or PC.／iPhone、iPad 請用 Safari；Android 或電腦請用 Chrome。", 6500); return; }
     if (platform.unsupportedIOSContext) { notice("Open this page directly in Safari to use the microphone.／請直接用 iPhone 或 iPad 的 Safari 開啟本頁。", 6500); return; }
-    sound.prepareVoice(); if ("speechSynthesis" in window) speechSynthesis.cancel(); state.mode = mode; state.listening = true; candidates = [];
+    sound.prepareVoice(); if ("speechSynthesis" in window) speechSynthesis.cancel(); state.mode = mode; state.listening = true; candidates = []; recognitionStarted = false;
+    if (!automaticRetry) abortedRetries = 0;
+    if (mode !== "boss") { $("#micButton").classList.add("is-listening"); $("#micTitle").textContent = automaticRetry ? "RECONNECTING…" : "STARTING…"; $("#micHint").textContent = "Get ready, then speak when it says LISTENING"; }
+    else $("#bossMicButton b").textContent = automaticRetry ? "RECONNECTING…" : "STARTING…";
+    clearTimeout(retryTimer); retryTimer = setTimeout(() => launchRecognition(mode), platform.isIOS ? 280 : 120);
+  }
+  function launchRecognition(mode) {
+    if (!state.listening || state.locked) return;
     recognition = new SpeechRecognition(); recognition.lang = "en-US"; recognition.interimResults = true; recognition.continuous = false; recognition.maxAlternatives = 5;
-    recognition.onstart = () => beginTimer((mode === "boss" ? bossWords()[state.bossIndex] : words()[state.index]).seconds);
-    recognition.onresult = event => handleRecognition(event, mode); recognition.onerror = handleRecognitionError;
-    recognition.onend = () => { if (state.listening) submitAttempt(bestHeard(candidates), mode); };
-    if (mode !== "boss") { $("#micButton").classList.add("is-listening"); $("#micTitle").textContent = "STARTING…"; $("#micHint").textContent = "Allow the microphone, then speak"; }
-    try { recognition.start(); } catch { stopRecognition(); notice("Microphone is starting. Please try again.／麥克風正在啟動，請稍後再試。"); }
+    recognition.onstart = () => { recognitionStarted = true; beginTimer((mode === "boss" ? bossWords()[state.bossIndex] : words()[state.index]).seconds); };
+    recognition.onresult = event => { abortedRetries = 0; handleRecognition(event, mode); }; recognition.onerror = event => handleRecognitionError(event, mode);
+    recognition.onend = () => { if (!state.listening) return; if (!recognitionStarted) { handleRecognitionError({ error: "aborted" }, mode); return; } submitAttempt(bestHeard(candidates), mode); };
+    try { recognition.start(); } catch { handleRecognitionError({ error: "aborted" }, mode); }
   }
   function beginTimer(seconds) {
     state.listening = true; let left = seconds, boss = state.mode === "boss", timer = $(boss ? "#bossTimer" : "#timer"); timer.textContent = left;
     if (!boss) { $("#micButton").classList.add("is-listening"); $("#micTitle").textContent = "LISTENING…"; $("#micHint").textContent = "Speak clearly!"; }
+    else $("#bossMicButton b").textContent = "LISTENING…";
     clearInterval(timerId); timerId = setInterval(() => { left -= 1; timer.textContent = Math.max(0, left); if (left <= 0) { clearInterval(timerId); try { recognition.stop(); } catch { submitAttempt("", state.mode); } } }, 1000);
   }
   function handleRecognition(event, mode) {
@@ -116,17 +123,19 @@
     candidates.push(...alternatives); const target = mode === "boss" ? bossWords()[state.bossIndex].word : words()[state.index].word;
     const match = alternatives.find(text => isMatch(text, target)); if (match) { serviceFailures = 0; submitAttempt(match, mode); }
   }
-  function handleRecognitionError(event) {
+  function handleRecognitionError(event, mode = state.mode) {
     const error = event.error || "unknown"; stopRecognition(true);
     if (error === "no-speech") notice("No voice heard. Wait for LISTENING, then speak.／沒有聽到聲音；看到 LISTENING 後再念。");
-    else if (error === "aborted") notice("Listening stopped. Tap once and try again.／辨識已停止，請再試一次。");
+    else if (shouldAutoRetry(error, abortedRetries)) { abortedRetries += 1; notice("Microphone was interrupted. Reconnecting once…／麥克風剛被中斷，正在自動重新連線一次…", 3000); retryTimer = setTimeout(() => startRecognition(mode, true), 650); }
+    else if (error === "aborted") notice("The microphone was interrupted again. Wait a moment, then tap once.／麥克風再次被中斷，請稍候一下再按一次。", 5500);
     else if (["not-allowed", "audio-capture"].includes(error)) notice("Allow microphone access in Safari Settings, reload, then tap the microphone again.／請在 Safari 設定允許麥克風，重新整理後再按麥克風。", 6500);
     else if (["service-not-allowed", "language-not-supported"].includes(error)) notice("Apple mobile voice play needs Safari with Siri enabled.／iPhone、iPad 請使用 Safari，並開啟 Siri。", 6500);
     else if (error === "network") { serviceFailures += 1; notice(serviceFailures >= 2 ? "Voice service is still busy. Check Wi-Fi and Siri, then tap the microphone to retry.／語音服務仍忙碌，請檢查網路與 Siri，再按麥克風重試。" : "Voice service could not connect. Wait, then tap the microphone once more.／語音服務連線失敗，請稍候再按麥克風重試。", 6500); }
     else notice(`Voice recognition stopped (${error}). Tap the microphone to retry.／語音辨識暫停，請再按麥克風重試。`, 6500);
   }
   function stopRecognition(cancel = false) {
-    clearInterval(timerId); state.listening = false; $("#micButton").classList.remove("is-listening");
+    clearInterval(timerId); clearTimeout(retryTimer); state.listening = false; recognitionStarted = false; $("#micButton").classList.remove("is-listening");
+    $("#micTitle").textContent = "TAP TO SPEAK"; $("#micHint").textContent = "Tap once, then wait for LISTENING"; $("#bossMicButton b").textContent = "TAP TO CAST";
     if (recognition) { recognition.onend = null; recognition.onerror = null; try { cancel ? recognition.abort() : recognition.stop(); } catch {} recognition = null; }
   }
   function submitAttempt(text, mode) {

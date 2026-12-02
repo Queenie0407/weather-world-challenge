@@ -85,5 +85,9 @@
     return { isIOS, isSafari, unsupportedIOSContext: isIOS && (!isSafari || standalone === true) };
   }
 
-  return { ACCEPTED, normalize, isMatch, bestHeard, detectPlatform };
+  function shouldAutoRetry(error, priorRetries = 0) {
+    return error === "aborted" && priorRetries < 1;
+  }
+
+  return { ACCEPTED, normalize, isMatch, bestHeard, detectPlatform, shouldAutoRetry };
 });
