@@ -12,7 +12,8 @@
   let state = freshState();
 
   function freshState() {
-    return { index: 0, bossIndex: 0, hearts: 3, combo: 0, bestCombo: 0, score: 0, correct: 0, attempts: 0, listening: false, mode: "level", practice: !SpeechRecognition || platform.unsupportedIOSContext || new URLSearchParams(location.search).has("practice"), sound: true, hints: true, locked: false };
+    const keyboardTestMode = new URLSearchParams(location.search).get("practice") === "1";
+    return { index: 0, bossIndex: 0, hearts: 3, combo: 0, bestCombo: 0, score: 0, correct: 0, attempts: 0, listening: false, mode: "level", practice: keyboardTestMode, sound: true, hints: true, locked: false };
   }
   function makeSound() {
     const blocked = Boolean(platform.isIOS && SpeechRecognition), ambience = blocked ? null : new Audio(), effects = new Set(); let enabled = true;
@@ -94,8 +95,8 @@
   }
   function startRecognition(mode) {
     if (state.listening || state.locked) return;
-    if (!SpeechRecognition) { enablePractice("Speech recognition is not available here.／此瀏覽器不支援語音辨識。"); return; }
-    if (platform.unsupportedIOSContext) { enablePractice("On iPad, open this page directly in Safari.／請在 iPad Safari 分頁直接開啟。"); return; }
+    if (!SpeechRecognition) { notice("Voice recognition needs Safari on iPad or Chrome on PC.／語音辨識請在 iPad Safari 或電腦 Chrome 開啟。"); return; }
+    if (platform.unsupportedIOSContext) { notice("Open this page directly in Safari to use the microphone.／請直接用 iPad Safari 開啟本頁使用麥克風。"); return; }
     sound.prepareVoice(); if ("speechSynthesis" in window) speechSynthesis.cancel(); state.mode = mode; state.listening = true; candidates = [];
     recognition = new SpeechRecognition(); recognition.lang = "en-US"; recognition.interimResults = true; recognition.continuous = false; recognition.maxAlternatives = 5;
     recognition.onstart = () => beginTimer((mode === "boss" ? bossWords()[state.bossIndex] : words()[state.index]).seconds);
@@ -119,12 +120,11 @@
     const error = event.error || "unknown"; stopRecognition(true);
     if (error === "no-speech") notice("No voice heard. Wait for LISTENING, then speak.／沒有聽到聲音；看到 LISTENING 後再念。");
     else if (error === "aborted") notice("Listening stopped. Tap once and try again.／辨識已停止，請再試一次。");
-    else if (["not-allowed", "audio-capture"].includes(error)) enablePractice("Allow microphone access in Safari Settings, then reload.／請在 Safari 設定允許麥克風後重新整理。");
-    else if (["service-not-allowed", "language-not-supported"].includes(error)) enablePractice("iPad voice play needs Safari with Siri enabled.／請使用 Safari，並開啟 Siri。");
-    else if (error === "network") { serviceFailures += 1; if (serviceFailures >= 2) enablePractice("The iPad speech service is unavailable. Check Wi-Fi and Siri.／語音服務無法連線，請檢查網路與 Siri。"); else notice("Voice service could not connect. Wait, then try once more.／語音服務連線失敗，請稍候再試。"); }
-    else enablePractice(`Voice recognition stopped (${error}). Reload in Safari.／語音辨識已停止，請重新整理。`);
+    else if (["not-allowed", "audio-capture"].includes(error)) notice("Allow microphone access in Safari Settings, reload, then tap the microphone again.／請在 Safari 設定允許麥克風，重新整理後再按麥克風。", 6500);
+    else if (["service-not-allowed", "language-not-supported"].includes(error)) notice("iPad voice play needs Safari with Siri enabled.／請使用 Safari，並開啟 Siri。", 6500);
+    else if (error === "network") { serviceFailures += 1; notice(serviceFailures >= 2 ? "Voice service is still busy. Check Wi-Fi and Siri, then tap the microphone to retry.／語音服務仍忙碌，請檢查網路與 Siri，再按麥克風重試。" : "Voice service could not connect. Wait, then tap the microphone once more.／語音服務連線失敗，請稍候再按麥克風重試。", 6500); }
+    else notice(`Voice recognition stopped (${error}). Tap the microphone to retry.／語音辨識暫停，請再按麥克風重試。`, 6500);
   }
-  function enablePractice(message) { state.practice = true; configurePractice(); notice(message); setTimeout(() => $(state.mode === "boss" ? "#bossInput" : "#practiceInput").focus(), 100); }
   function stopRecognition(cancel = false) {
     clearInterval(timerId); state.listening = false; $("#micButton").classList.remove("is-listening");
     if (recognition) { recognition.onend = null; recognition.onerror = null; try { cancel ? recognition.abort() : recognition.stop(); } catch {} recognition = null; }
