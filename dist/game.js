@@ -95,8 +95,8 @@
   }
   function startRecognition(mode) {
     if (state.listening || state.locked) return;
-    if (!SpeechRecognition) { notice("Voice recognition needs Safari on iPad or Chrome on PC.／語音辨識請在 iPad Safari 或電腦 Chrome 開啟。"); return; }
-    if (platform.unsupportedIOSContext) { notice("Open this page directly in Safari to use the microphone.／請直接用 iPad Safari 開啟本頁使用麥克風。"); return; }
+    if (!SpeechRecognition) { notice("Use Safari on iPhone or iPad, or Chrome on Android or PC.／iPhone、iPad 請用 Safari；Android 或電腦請用 Chrome。", 6500); return; }
+    if (platform.unsupportedIOSContext) { notice("Open this page directly in Safari to use the microphone.／請直接用 iPhone 或 iPad 的 Safari 開啟本頁。", 6500); return; }
     sound.prepareVoice(); if ("speechSynthesis" in window) speechSynthesis.cancel(); state.mode = mode; state.listening = true; candidates = [];
     recognition = new SpeechRecognition(); recognition.lang = "en-US"; recognition.interimResults = true; recognition.continuous = false; recognition.maxAlternatives = 5;
     recognition.onstart = () => beginTimer((mode === "boss" ? bossWords()[state.bossIndex] : words()[state.index]).seconds);
@@ -121,7 +121,7 @@
     if (error === "no-speech") notice("No voice heard. Wait for LISTENING, then speak.／沒有聽到聲音；看到 LISTENING 後再念。");
     else if (error === "aborted") notice("Listening stopped. Tap once and try again.／辨識已停止，請再試一次。");
     else if (["not-allowed", "audio-capture"].includes(error)) notice("Allow microphone access in Safari Settings, reload, then tap the microphone again.／請在 Safari 設定允許麥克風，重新整理後再按麥克風。", 6500);
-    else if (["service-not-allowed", "language-not-supported"].includes(error)) notice("iPad voice play needs Safari with Siri enabled.／請使用 Safari，並開啟 Siri。", 6500);
+    else if (["service-not-allowed", "language-not-supported"].includes(error)) notice("Apple mobile voice play needs Safari with Siri enabled.／iPhone、iPad 請使用 Safari，並開啟 Siri。", 6500);
     else if (error === "network") { serviceFailures += 1; notice(serviceFailures >= 2 ? "Voice service is still busy. Check Wi-Fi and Siri, then tap the microphone to retry.／語音服務仍忙碌，請檢查網路與 Siri，再按麥克風重試。" : "Voice service could not connect. Wait, then tap the microphone once more.／語音服務連線失敗，請稍候再按麥克風重試。", 6500); }
     else notice(`Voice recognition stopped (${error}). Tap the microphone to retry.／語音辨識暫停，請再按麥克風重試。`, 6500);
   }
